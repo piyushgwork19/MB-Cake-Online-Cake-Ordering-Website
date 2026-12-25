@@ -612,6 +612,13 @@
             object-fit: contain;
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
             background: #111;
+            cursor: zoom-out;
+        }
+        .zoom-hint {
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
         }
         .zoom-caption {
             color: #fff;
@@ -985,10 +992,11 @@
 </div>
 
 <!-- Image Zoom Lightbox Modal -->
-<div class="zoom-modal" id="zoom-modal" onclick="if(event.target === this) closeZoom()">
-    <button class="zoom-close" type="button" onclick="closeZoom()" aria-label="Close zoomed photo">✕</button>
-    <img id="zoom-img" src="" alt="Zoomed cake photo">
-    <div class="zoom-caption" id="zoom-caption"></div>
+<div class="zoom-modal" id="zoom-modal" onclick="closeZoom()">
+    <button class="zoom-close" type="button" onclick="event.stopPropagation(); closeZoom();" aria-label="Close zoomed photo">✕</button>
+    <img id="zoom-img" src="" alt="Zoomed cake photo" onclick="closeZoom()">
+    <div class="zoom-caption" id="zoom-caption" onclick="event.stopPropagation()"></div>
+    <div class="zoom-hint">Tap or click photo / outside to close</div>
 </div>
 
 <script>
@@ -1740,10 +1748,14 @@ Please confirm the final price and availability.`;
         img.src = src;
         if (cap) cap.textContent = caption || "";
         modal.classList.add("active");
+        document.body.style.overflow = "hidden";
     }
     function closeZoom() {
         const modal = document.getElementById("zoom-modal");
+        const img = document.getElementById("zoom-img");
         if (modal) modal.classList.remove("active");
+        if (img) img.src = "";
+        document.body.style.overflow = "";
     }
     document.addEventListener("keydown", function(e) {
         if (e.key === "Escape") closeZoom();
