@@ -620,6 +620,13 @@
             font-weight: 500;
             text-align: center;
         }
+        .zoom-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 4px;
+        }
         .zoom-caption {
             color: #fff;
             font-size: 16px;
@@ -996,7 +1003,8 @@
     <button class="zoom-close" type="button" onclick="event.stopPropagation(); closeZoom();" aria-label="Close zoomed photo">✕</button>
     <img id="zoom-img" src="" alt="Zoomed cake photo" onclick="closeZoom()">
     <div class="zoom-caption" id="zoom-caption" onclick="event.stopPropagation()"></div>
-    <div class="zoom-hint">Tap or click photo / outside to close</div>
+    <div class="zoom-actions" id="zoom-actions" onclick="event.stopPropagation()"></div>
+    <div class="zoom-hint">Tap or click photo / outside or press Back to close</div>
 </div>
 
 <script>
@@ -1191,17 +1199,36 @@
         window.open(whatsappUrl, "_blank", "noopener");
     }
 
+    let cartHistoryPushed = false;
+
     function openCart() {
         updateCart();
-        document.getElementById("cart-modal").style.display = "flex";
+        const modal = document.getElementById("cart-modal");
+        if (modal.style.display !== "flex") {
+            history.pushState({ view: 'cart' }, '', '#cart');
+            cartHistoryPushed = true;
+        }
+        modal.style.display = "flex";
+        document.body.style.overflow = "hidden";
     }
 
-    function closeCart() { document.getElementById("cart-modal").style.display = "none"; }
+    function closeCart(fromPopstate = false) {
+        const modal = document.getElementById("cart-modal");
+        const wasOpen = modal && modal.style.display === "flex";
+        if (modal) modal.style.display = "none";
+        document.body.style.overflow = "";
+        if (!fromPopstate && wasOpen && cartHistoryPushed) {
+            cartHistoryPushed = false;
+            history.back();
+        } else {
+            cartHistoryPushed = false;
+        }
+    }
 
     function startCartOrder() {
         if (!cart.length) return;
         const firstCake = cart[0];
-        closeCart();
+        closeCart(true);
         selectCake(firstCake.id);
     }
 
@@ -1249,7 +1276,7 @@
             card.innerHTML = `
                 ${oos ? '<span class="oos-badge">OUT OF STOCK</span>' : ''}
                 <span class="cake-id-badge">#${cake.id}</span>
-                <img src="${cake.img}" alt="${cake.name}" onclick="openZoom('${cake.img}', '#${cake.id} ${cake.name.replace(/'/g, "\\'")}')" title="Click to zoom">
+                <img src="${cake.img}" alt="${cake.name}" onclick="openZoom('${cake.img}', '#${cake.id} ${cake.name.replace(/'/g, "\\'")}', ${cake.id})" title="Click to zoom">
                 <div class="cake-card-content">
                     <h3>${cake.name}</h3>
                     <p>${cake.desc}</p>
@@ -1587,7 +1614,7 @@
         document.getElementById('selected-cake-preview').innerHTML = `
             <div style="position:relative;">
                 <span class="cake-id-badge">#${selectedCake.id}</span>
-                <img src="${selectedCake.img}" alt="${selectedCake.name}" onclick="openZoom('${selectedCake.img}', '#${selectedCake.id} ${selectedCake.name.replace(/'/g, "\\'")}')" title="Click to zoom" style="width:100%;border-radius:15px;max-height:220px;object-fit:cover;">
+                <img src="${selectedCake.img}" alt="${selectedCake.name}" onclick="openZoom('${selectedCake.img}', '#${selectedCake.id} ${selectedCake.name.replace(/'/g, "\\'")}', ${selectedCake.id})" title="Click to zoom" style="width:100%;border-radius:15px;max-height:220px;object-fit:cover;">
             </div>`;
 
         // Auto-select matching flavour based on cake name / ID
@@ -1633,6 +1660,16 @@
     }
 
     window.addEventListener('popstate', function(event) {
+        const zoomModal = document.getElementById('zoom-modal');
+        if (zoomModal && zoomModal.classList.contains('active')) {
+            closeZoom(true);
+            return;
+        }
+        const cartModal = document.getElementById('cart-modal');
+        if (cartModal && cartModal.style.display === 'flex') {
+            closeCart(true);
+            return;
+        }
         const summaryModal = document.getElementById('summary-modal');
         if (summaryModal && summaryModal.style.display === 'flex') {
             summaryModal.style.display = 'none';
@@ -1740,25 +1777,83 @@ Please confirm the final price and availability.`;
     }
 
     // Image Zoom Lightbox Functions
-    function openZoom(src, caption) {
+    let zoomCakeId = null;
+    let zoomHistoryPushed = false;
+
+    function renderZoomActions() {
+        const actionsEl = document.getElementById("zoom-actions");
+        if (!actionsEl) return;
+        if (!zoomCakeId) {
+            actionsEl.innerHTML = "";
+            return;
+        }
+        const cake = cakes.find(c => c.id === zoomCakeId);
+        if (!cake) {
+            actionsEl.innerHTML = "";
+            return;
+        }
+        if (isOutOfStock(cake.id)) {
+            actionsEl.innerHTML = `<button type="button" class="btn btn-disabled" disabled>Out of Stock</button>`;
+            return;
+        }
+        const item = cart.find(c => c.id === cake.id);
+        const qty = item ? item.quantity : 0;
+        if (qty > 0) {
+            actionsEl.innerHTML = `
+                <div class="card-cart-stepper" style="margin-top:0;min-width:160px;gap:12px;">
+                    <button type="button" aria-label="Decrease ${cake.name}" onclick="changeCartQuantity(${cake.id}, -1); renderZoomActions();">−</button>
+                    <span>${qty}</span>
+                    <button type="button" aria-label="Increase ${cake.name}" onclick="changeCartQuantity(${cake.id}, 1); renderZoomActions();">+</button>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="closeZoom(); openCart();">View Cart</button>`;
+        } else {
+            actionsEl.innerHTML = `
+                <button type="button" class="btn btn-primary" onclick="addToCart(${cake.id}); renderZoomActions();">＋ Add to Cart</button>`;
+        }
+    }
+
+    function openZoom(src, caption, cakeId = null) {
         const modal = document.getElementById("zoom-modal");
         const img = document.getElementById("zoom-img");
         const cap = document.getElementById("zoom-caption");
         if (!modal || !img) return;
+        zoomCakeId = cakeId;
         img.src = src;
         if (cap) cap.textContent = caption || "";
+        renderZoomActions();
+        if (!modal.classList.contains("active")) {
+            history.pushState({ view: 'zoom' }, '', '#photo');
+            zoomHistoryPushed = true;
+        }
         modal.classList.add("active");
         document.body.style.overflow = "hidden";
     }
-    function closeZoom() {
+
+    function closeZoom(fromPopstate = false) {
         const modal = document.getElementById("zoom-modal");
         const img = document.getElementById("zoom-img");
+        const wasActive = modal && modal.classList.contains("active");
         if (modal) modal.classList.remove("active");
         if (img) img.src = "";
+        zoomCakeId = null;
         document.body.style.overflow = "";
+        if (!fromPopstate && wasActive && zoomHistoryPushed) {
+            zoomHistoryPushed = false;
+            history.back();
+        } else {
+            zoomHistoryPushed = false;
+        }
     }
     document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape") closeZoom();
+        if (e.key === "Escape") {
+            const zoomModal = document.getElementById("zoom-modal");
+            const cartModal = document.getElementById("cart-modal");
+            if (zoomModal && zoomModal.classList.contains("active")) {
+                closeZoom();
+            } else if (cartModal && cartModal.style.display === "flex") {
+                closeCart();
+            }
+        }
     });
 </script>
 
