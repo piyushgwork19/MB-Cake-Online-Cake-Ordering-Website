@@ -585,6 +585,59 @@
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(5px); }
         }
+
+        /* Image Zoom Lightbox */
+        .cake-card img, #selected-cake-preview img {
+            cursor: zoom-in;
+        }
+        .zoom-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .zoom-modal.active {
+            display: flex;
+        }
+        .zoom-modal img {
+            max-width: 95vw;
+            max-height: 80vh;
+            border-radius: 16px;
+            object-fit: contain;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            background: #111;
+        }
+        .zoom-caption {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .zoom-close {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 22px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .zoom-close:hover {
+            background: var(--deep-pink);
+            border-color: var(--deep-pink);
+        }
     </style>
 </head>
 <body data-theme="dark">
@@ -772,7 +825,7 @@
 
         <div class="footer-col">
             <h3>📞 Contact Us</h3>
-            <a href="tel:+919928205726">Phone: +91 99282 05726</a>
+            <a href="tel:+919414358839">Phone: +91 94143 58839</a>
             <a href="tel:+919460183736">Phone: +91 94601 83736</a>
             <a href="https://wa.me/919414358839" target="_blank" rel="noopener">WhatsApp: +91 94143 58839</a>
             <a href="mailto:admin@mbcake.com">Email: admin@mbcake.com</a>
@@ -931,6 +984,13 @@
     </div>
 </div>
 
+<!-- Image Zoom Lightbox Modal -->
+<div class="zoom-modal" id="zoom-modal" onclick="if(event.target === this) closeZoom()">
+    <button class="zoom-close" type="button" onclick="closeZoom()" aria-label="Close zoomed photo">✕</button>
+    <img id="zoom-img" src="" alt="Zoomed cake photo">
+    <div class="zoom-caption" id="zoom-caption"></div>
+</div>
+
 <script>
     // Configuration
     const BAKERY_WHATSAPP = [
@@ -950,23 +1010,23 @@
     const STORAGE_INDIVIDUAL_STOCK_KEY = "mb_cake_individual_stock";
 
     const cakes = [
-        { id: 1, name: "Chocolate Drip Cake", price: "Starts at ₹180", img: "photo/Mocha Chocolate Drip Cake.png", desc: "Rich chocolate ganache with elegant drips." },
-        { id: 2, name: "Red Velvet Romance", price: "Starts at ₹600", img: "photo/red velvet.png ", desc: "Classic red velvet with cream cheese frosting." },
-        { id: 3, name: "Strawberry Bloom", price: "Starts at ₹550", img: "photo/3.png", desc: "Fresh seasonal strawberries and light cream." },
-        { id: 4, name: "Oreo Overload", price: "Starts at ₹550", img: "photo/4.png", desc: "Crunchy Oreo bits in every single bite." },
-        { id: 5, name: "Royal Wedding Tier", price: "Starts at ₹300 (1 Pound)", img: "photo/5.png", desc: "Majestic multi-tier design for your big day." },
-        { id: 6, name: "Custom Design Cake", price: "Price confirmed on WhatsApp", img: "photo/6.png", desc: "Your imagination, our creation." },
-        { id: 7, name: "Black Forest Cake", price: "Starts at ₹500", img: "photo/7.png", desc: "Chocolate sponge, cream and cherry topping." },
-        { id: 8, name: "Butterscotch Cake", price: "Starts at ₹550", img: "photo/8.png", desc: "Smooth cream with a delicious butterscotch crunch." },
-        { id: 9, name: "Vanilla Dream Cake", price: "Starts at ₹450", img: "photo/9.png", desc: "Soft vanilla sponge with creamy frosting." },
-        { id: 10, name: "Pineapple Cake", price: "Starts at ₹500", img: "photo/10.png", desc: "Light pineapple flavour with fresh cream." },
-        { id: 11, name: "Chocolate Truffle Cake", price: "Starts at ₹600", img: "photo/11.png", desc: "A rich chocolate cake for chocolate lovers." },
-        { id: 12, name: "Birthday Celebration Cake", price: "Starts at ₹650", img: "photo/12.png", desc: "A joyful cake for your special celebration." },
-        { id: 13, name: "Heart Shape Cake", price: "Starts at ₹650", img: "photo/13.png", desc: "A heart-shaped cake for a memorable occasion." },
-        { id: 14, name: "Fresh Fruit Cake", price: "Starts at ₹600", img: "photo/14.png", desc: "Creamy cake topped with colourful fruit." },
-        { id: 15, name: "Designer Party Cake", price: "Price confirmed on WhatsApp", img: "photo/15.png", desc: "A customised design made for your occasion." },
-        { id: 16, name: "Coffee Mocha Cake", price: "Starts at ₹600", img: "photo/16.png", desc: "Coffee flavour layered with smooth chocolate cream." },
-        { id: 17, name: "Mango Delight Cake", price: "Starts at ₹600", img: "photo/17.png", desc: "A fruity mango-inspired cake for sweet celebrations." },
+        { id: 1, name: "Chocolate Drip Cake", price: "Starts at ₹500", img: "photo/IMG-20261207-WA0024.jpg", desc: "Rich chocolate ganache with elegant drips." },
+        { id: 2, name: "Red Velvet Romance", price: "Starts at ₹600", img: "photo/Signature_Red_Velvet_Cake.jpg", desc: "Classic red velvet with cream cheese frosting." },
+        { id: 3, name: "Strawberry Bloom", price: "Starts at ₹550", img: "photo/strawbeery.jpg", desc: "Fresh seasonal strawberries and light cream." },
+        { id: 4, name: "Oreo Overload", price: "Starts at ₹550", img: "photo/images.jpg", desc: "Crunchy Oreo bits in every single bite." },
+        { id: 5, name: "Royal Wedding Tier", price: "Price on request", img: "photo/imagesi.jpg", desc: "Majestic multi-tier design for your big day." },
+        { id: 6, name: "Custom Design Cake", price: "Price confirmed on WhatsApp", img: "photo/IMG-20261207-WA0025.jpg", desc: "Your imagination, our creation." },
+        { id: 7, name: "Black Forest Cake", price: "Starts at ₹500", img: "photo/IMG-20261207-WA0019.jpg", desc: "Chocolate sponge, cream and cherry topping." },
+        { id: 8, name: "Butterscotch Cake", price: "Starts at ₹550", img: "photo/IMG-20261207-WA0026.jpg", desc: "Smooth cream with a delicious butterscotch crunch." },
+        { id: 9, name: "Vanilla Dream Cake", price: "Starts at ₹450", img: "photo/IMG-20261207-WA0021.jpg", desc: "Soft vanilla sponge with creamy frosting." },
+        { id: 10, name: "Pineapple Cake", price: "Starts at ₹500", img: "photo/IMG-20261207-WA0022.jpg", desc: "Light pineapple flavour with fresh cream." },
+        { id: 11, name: "Chocolate Truffle Cake", price: "Starts at ₹600", img: "photo/IMG-20261207-WA0015.jpg", desc: "A rich chocolate cake for chocolate lovers." },
+        { id: 12, name: "Birthday Celebration Cake", price: "Starts at ₹650", img: "photo/IMG-20261207-WA0017.jpg", desc: "A joyful cake for your special celebration." },
+        { id: 13, name: "Heart Shape Cake", price: "Starts at ₹650", img: "https://images.unsplash.com/photo-1519869325930-281384150729?w=500&q=80", desc: "A heart-shaped cake for a memorable occasion." },
+        { id: 14, name: "Fresh Fruit Cake", price: "Starts at ₹600", img: "photo/IMG-20261207-WA0020.jpg", desc: "Creamy cake topped with colourful fruit." },
+        { id: 15, name: "Designer Party Cake", price: "Price confirmed on WhatsApp", img: "photo/IMG-20261207-WA0023.jpg", desc: "A customised design made for your occasion." },
+        { id: 16, name: "Coffee Mocha Cake", price: "Starts at ₹600", img: "photo/IMG-20261207-WA0024.jpg", desc: "Coffee flavour layered with smooth chocolate cream." },
+        { id: 17, name: "Mango Delight Cake", price: "Starts at ₹600", img: "photo/IMG-20261207-WA0020.jpg", desc: "A fruity mango-inspired cake for sweet celebrations." },
         { id: 18, name: "Blueberry Cake", price: "Starts at ₹650", img: "photo/IMG-20261207-WA0022.jpg", desc: "Creamy cake with a delicious blueberry-style finish." },
         { id: 19, name: "White Forest Cake", price: "Starts at ₹550", img: "photo/IMG-20261207-WA0017.jpg", desc: "White chocolate, cream and cherry-inspired flavour." },
         { id: 20, name: "KitKat Crunch Cake", price: "Starts at ₹650", img: "photo/IMG-20261207-WA0015.jpg", desc: "Chocolate cake finished with a crunchy candy-style topping." },
@@ -974,7 +1034,7 @@
         { id: 22, name: "Caramel Crunch Cake", price: "Starts at ₹600", img: "photo/IMG-20261207-WA0026.jpg", desc: "Sweet caramel flavour with a crunchy finish." },
         { id: 23, name: "Rasmalai Cake", price: "Starts at ₹700", img: "photo/IMG-20261207-WA0021.jpg", desc: "Indian-inspired flavour with creamy, aromatic frosting." },
         { id: 24, name: "Gulab Jamun Cake", price: "Starts at ₹700", img: "photo/IMG-20261207-WA0022.jpg", desc: "A festive fusion cake inspired by a classic Indian sweet." },
-        { id: 25, name: "Photo Print Cake", price: "Starts at ₹700", img: "photo/IMG-20261207-WA0023.jpg", desc: "Personalise your celebration with a photo design." },
+        { id: 25, name: "Photo Print Cake", price: "Starts at ₹300 (1 lb)", img: "photo/IMG-20261207-WA0023.jpg", desc: "Personalise your celebration with a photo design." },
         { id: 26, name: "Number Shape Cake", price: "Starts at ₹800", img: "photo/IMG-20261207-WA0017.jpg", desc: "A number-shaped cake for birthdays and milestones." },
         { id: 27, name: "Baby Shower Cake", price: "Starts at ₹800", img: "https://images.unsplash.com/photo-1519869325930-281384150729?w=500&q=80", desc: "A themed cake for a special baby shower celebration." },
         { id: 28, name: "Anniversary Cake", price: "Starts at ₹700", img: "photo/IMG-20261207-WA0025.jpg", desc: "An elegant cake for celebrating a special milestone." },
@@ -1181,7 +1241,7 @@
             card.innerHTML = `
                 ${oos ? '<span class="oos-badge">OUT OF STOCK</span>' : ''}
                 <span class="cake-id-badge">#${cake.id}</span>
-                <img src="${cake.img}" alt="${cake.name}">
+                <img src="${cake.img}" alt="${cake.name}" onclick="openZoom('${cake.img}', '#${cake.id} ${cake.name.replace(/'/g, "\\'")}')" title="Click to zoom">
                 <div class="cake-card-content">
                     <h3>${cake.name}</h3>
                     <p>${cake.desc}</p>
@@ -1519,7 +1579,7 @@
         document.getElementById('selected-cake-preview').innerHTML = `
             <div style="position:relative;">
                 <span class="cake-id-badge">#${selectedCake.id}</span>
-                <img src="${selectedCake.img}" alt="${selectedCake.name}" style="width:100%;border-radius:15px;max-height:220px;object-fit:cover;">
+                <img src="${selectedCake.img}" alt="${selectedCake.name}" onclick="openZoom('${selectedCake.img}', '#${selectedCake.id} ${selectedCake.name.replace(/'/g, "\\'")}')" title="Click to zoom" style="width:100%;border-radius:15px;max-height:220px;object-fit:cover;">
             </div>`;
 
         // Auto-select matching flavour based on cake name / ID
@@ -1670,6 +1730,24 @@ Please confirm the final price and availability.`;
         document.getElementById("feedback-form").reset();
         closeFeedbackModal();
     }
+
+    // Image Zoom Lightbox Functions
+    function openZoom(src, caption) {
+        const modal = document.getElementById("zoom-modal");
+        const img = document.getElementById("zoom-img");
+        const cap = document.getElementById("zoom-caption");
+        if (!modal || !img) return;
+        img.src = src;
+        if (cap) cap.textContent = caption || "";
+        modal.classList.add("active");
+    }
+    function closeZoom() {
+        const modal = document.getElementById("zoom-modal");
+        if (modal) modal.classList.remove("active");
+    }
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") closeZoom();
+    });
 </script>
 
 </body>
