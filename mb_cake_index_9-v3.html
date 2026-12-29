@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MB Cake | Make Every Moment Sweeter</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --pastel-pink:#75445d; --deep-pink:#f06292; --cream:#111018;
+            --white:#1d1a26; --chocolate:#f7dce7; --whatsapp-green:#25d366;
+            --text-main:#f4edf2; --muted:#b9aeb8; --border:#39313f;
+            --panel-bg:rgba(29,26,38,.96); --field-bg:#25212f;
+            --soft-button:#302a38; --soft-button-text:#f4edf2;
+            --hero-overlay:rgba(12,10,18,.78);
+            --shadow:0 8px 28px rgba(0,0,0,.28);
+
+            --anim-fast: 0.45s;
+            --anim-med: 0.65s;
+            --anim-slow: 1.05s;
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body[data-theme="light"] {
+            color-scheme:light;
+            --pastel-pink:#f3bfd0; --deep-pink:#e75486; --cream:#fff9f0;
+            --white:#fff; --chocolate:#4e342e; --text-main:#333;
+            --muted:#766b70; --border:#f0d5df; --panel-bg:rgba(255,255,255,.96);
+            --field-bg:#fff; --soft-button:#f3e8ed; --soft-button-text:#553844;
+            --hero-overlay:rgba(50,24,38,.48); --shadow:0 4px 15px rgba(0,0,0,.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--cream);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .theme-flash {
+            position: fixed; inset: 0; z-index: 3000; pointer-events: none; opacity: 0;
+            background: radial-gradient(circle at 80% 32px, rgba(240,98,146,0.22), transparent 60%);
+            transition: opacity var(--anim-med) var(--ease-smooth);
+        }
+        .theme-flash.active { opacity: 1; }
+
+        .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .section-padding { padding: 40px 0; }
+        h1, h2, h3 { color: var(--chocolate); margin-top: 0; }
+        .text-center { text-align: center; }
+
+        header { background:var(--white); padding:12px 0; box-shadow:var(--shadow); position:sticky; top:0; z-index:100; border-bottom:1px solid var(--border); }
+        .header-inner { max-width:1200px; margin:auto; padding:0 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .header-actions { display:flex; align-items:center; gap:10px; }
+        .header-btn {
+            border:1px solid var(--border); background:var(--cream); color:var(--text-main);
+            border-radius:999px; padding:10px 14px; font-weight:700; cursor:pointer; white-space:nowrap;
+            transition: transform var(--anim-fast) var(--ease-smooth), background var(--anim-med) var(--ease-smooth);
+        }
+        .header-btn:active { transform: scale(0.92); }
+        .cart-btn { background:var(--deep-pink); color:white; border-color:var(--deep-pink); }
+        .cart-count { display:inline-grid; place-items:center; min-width:21px; height:21px; margin-left:5px; border-radius:50%; background:white; color:#a52d5b; font-size:12px; }
+
+        /* Animated Dark/Light Switch */
+        .theme-switch-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; }
+        .theme-track {
+            position: relative; width: 42px; height: 22px; border-radius: 999px;
+            background: #3a3247; border: 1px solid var(--border);
+            transition: background var(--anim-med) var(--ease-smooth);
+            display: inline-flex; align-items: center; padding: 2px;
+        }
+        body[data-theme="light"] .theme-track { background: #ffd6e5; }
+        .theme-thumb {
+            width: 16px; height: 16px; border-radius: 50%; background: #fff; color: #1d1a26;
+            font-size: 10px; display: grid; place-items: center; transform: translateX(0);
+            transition: transform var(--anim-med) var(--ease-smooth), background var(--anim-med) var(--ease-smooth);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        body[data-theme="light"] .theme-thumb { transform: translateX(20px); background: var(--deep-pink); color: #fff; }
+
+        /* Bestsellers Strip */
+        .bestsellers-section { margin-bottom: 30px; }
+        .bestsellers-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .bestsellers-head h3 { margin: 0; color: var(--chocolate); font-size: 1.2rem; }
+        .bestsellers-head span { color: var(--muted); font-size: 13px; }
+        .bestsellers-track {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(210px, 1fr);
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scroll-snap-type: x mandatory;
+        }
+        .bestseller-card {
+            scroll-snap-align: start;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--anim-fast) var(--ease-smooth);
+        }
+        .bestseller-card:hover { transform: translateY(-4px); }
+        .bestseller-card img { width: 100%; height: 145px; object-fit: cover; cursor: zoom-in; transition: transform 0.7s var(--ease-smooth); }
+        .bestseller-card:hover img { transform: scale(1.06); }
+        .bestseller-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .bestseller-tag { font-size: 11px; font-weight: 800; color: var(--deep-pink); text-transform: uppercase; letter-spacing: 0.4px; }
+        .bestseller-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+        .bestseller-actions .btn { padding: 8px 10px; font-size: 12px; flex: 1; }
+        @media (min-width: 900px) {
+            .bestsellers-track { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: visible; }
+        }
+
+        /* Diet Badge */
+        .diet-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+            border: 1px solid var(--border); background: var(--field-bg);
+        }
+        .diet-egg { color: #ff8a65; border-color: rgba(255, 138, 101, 0.45); }
+        .diet-eggless { color: #4caf50; border-color: rgba(76, 175, 80, 0.45); }
+        body[data-theme="light"] .diet-egg { color: #c62828; }
+        body[data-theme="light"] .diet-eggless { color: #2e7d32; }
+
+        /* Search Bar + Click Animation */
+        .search-wrap { max-width: 580px; margin: 0 auto 14px; display: flex; gap: 10px; align-items: stretch; }
+        .search-wrap input {
+            flex: 1; background: var(--white); color: var(--text-main); border-radius: 999px; padding: 12px 18px;
+            transition: box-shadow var(--anim-fast) var(--ease-smooth), border-color var(--anim-fast) var(--ease-smooth);
+        }
+        .search-wrap input:focus { box-shadow: 0 0 0 4px rgba(240, 98, 146, 0.22); }
+        .search-btn {
+            position: relative; overflow: hidden; border: none; border-radius: 999px; padding: 0 22px;
+            font-weight: 700; font-size: 15px; color: #fff; background: var(--deep-pink);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            transition: transform var(--anim-fast) var(--ease-smooth), box-shadow var(--anim-fast) var(--ease-smooth);
+        }
+        .search-btn:active, .search-btn.clicking { transform: scale(0.91); animation: searchPulse 0.75s var(--ease-smooth); }
+        .search-btn .ripple {
+            position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.55);
+            transform: scale(0); animation: rippleExpand 0.9s var(--ease-smooth) forwards; pointer-events: none;
+        }
+        @keyframes rippleExpand { to { transform: scale(3.6); opacity: 0; } }
+        @keyframes searchPulse {
+            0% { box-shadow: 0 0 0 0 rgba(240, 98, 146, 0.65); }
+            100% { box-shadow: 0 0 0 18px rgba(240, 98, 146, 0); }
+        }
+
+        /* Filter Chips */
+        .filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 24px; max-width: 920px; }
+        .filter-chip {
+            border: 1px solid var(--border); background: var(--white); color: var(--text-main);
+            border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+            transition: transform var(--anim-fast) var(--ease-smooth), background var(--anim-fast) var(--ease-smooth), color var(--anim-fast) var(--ease-smooth), border-color var(--anim-fast) var(--ease-smooth);
+        }
+        .filter-chip:hover { border-color: var(--deep-pink); transform: translateY(-2px); }
+        .filter-chip.active { background: var(--deep-pink); color: #fff; border-color: var(--deep-pink); box-shadow: 0 6px 16px rgba(240, 98, 146, 0.35); }
+
+        .empty-results { display:none; text-align:center; color:var(--muted); padding:24px; }
+        body, .cake-card, .form-container, .summary-content, header, input, select, textarea, .site-footer {
+            transition: background-color var(--anim-med) var(--ease-smooth), color var(--anim-med) var(--ease-smooth), border-color var(--anim-med) var(--ease-smooth);
+        }
+        input,select,textarea { background:var(--field-bg); color:var(--text-main); border-color:var(--border); }
+        option { background:var(--white); color:var(--text-main); }
+        .form-container,.summary-content { background:var(--panel-bg); backdrop-filter:blur(8px); }
+        .soft-action { background:var(--soft-button)!important; color:var(--soft-button-text)!important; border:1px solid var(--border)!important; }
+        #order-view { min-height:100vh; padding-top:28px; padding-bottom:48px; background-color:var(--cream); background-position:center; background-size:cover; background-repeat:no-repeat; background-attachment:fixed; }
+        #order-view .form-container { border:1px solid var(--border); }
+        input::placeholder,textarea::placeholder { color:var(--muted); }
+
+        /* Every Photo Animation */
+        .cake-card {
+            background: var(--white); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+            box-shadow: var(--shadow); position: relative; animation: cardFadeIn var(--anim-med) var(--ease-smooth) both;
+            transition: transform var(--anim-fast) var(--ease-smooth), box-shadow var(--anim-fast) var(--ease-smooth);
+        }
+        .cake-card:hover { transform: translateY(-6px); box-shadow: 0 14px 32px rgba(0,0,0,.32); }
+        .cake-img-wrap { overflow: hidden; position: relative; background: var(--field-bg); }
+        .cake-card img {
+            width: 100%; height: 250px; object-fit: cover; display: block; cursor: zoom-in;
+            animation: photoReveal 0.9s var(--ease-smooth) both;
+            transition: transform 0.8s var(--ease-smooth), filter 0.6s var(--ease-smooth);
+        }
+        .cake-card:hover img { transform: scale(1.08); filter: brightness(1.05); }
+        @keyframes photoReveal { from { opacity: 0; transform: scale(1.09); filter: blur(4px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+        @keyframes cardFadeIn { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .cake-card-content { padding: 20px; }
+        .cake-card p { color: var(--muted); }
+        .cake-price { color: var(--deep-pink); font-weight: bold; font-size: 1.1rem; }
+
+        .auto-price-banner { background: var(--field-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 14px; color: var(--text-main); }
+        .cake-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-top: 20px; }
+
+        .cart-modal { position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,.72); display:none; justify-content:flex-end; }
+        .cart-panel { width:min(440px,100%); height:100%; overflow-y:auto; background:var(--white); color:var(--text-main); padding:22px; box-shadow:var(--shadow); animation: slideInRight var(--anim-fast) var(--ease-smooth); }
+        @keyframes slideInRight { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .cart-item { display:grid; grid-template-columns:72px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+        .cart-item img { width:72px; height:72px; object-fit:cover; border-radius:12px; }
+        .cart-item small { color:var(--muted); }
+        .cart-item button,.cart-footer button { border:0; border-radius:10px; padding:9px 12px; cursor:pointer; font-weight:700; transition: transform var(--anim-fast) var(--ease-smooth); }
+        .cart-total { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--border); font-weight:800; }
+        .upi-display { padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--field-bg); color:var(--text-main); line-height:1.6; }
+        .remove-cart-item { background:rgba(240,98,146,.14); color:var(--deep-pink); }
+        .cart-footer { display:grid; gap:10px; margin-top:20px; }
+        .no-cart { text-align:center; color:var(--muted); padding:35px 10px; }
+
+        .logo { font-size: 24px; font-weight: bold; color: var(--deep-pink); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn { display: inline-block; padding: 14px 28px; border-radius: 30px; text-decoration: none; font-weight: bold; transition: transform var(--anim-fast) var(--ease-smooth), background var(--anim-med) var(--ease-smooth); border: none; cursor: pointer; font-size: 16px; text-align: center; }
+        .btn-primary { background: var(--deep-pink); color: white; }
+        .btn-whatsapp { background: var(--whatsapp-green); color: white; width: 100%; margin-top: 20px; }
+        .btn:active { transform: scale(0.94); }
+
+        .card-cart-stepper { display: flex; align-items: center; justify-content: space-between; background: var(--deep-pink); color: white; border-radius: 30px; padding: 6px 10px; margin-top: 1.5rem; font-weight: 700; }
+        .card-cart-stepper button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.22); color: white; font-size: 18px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+        .card-cart-stepper span { font-size: 16px; min-width: 24px; text-align: center; }
+
+        .cake-card.out-of-stock img { opacity: 0.45; filter: grayscale(0.7); }
+        .oos-badge { position: absolute; top: 12px; left: 12px; background: #d32f2f; color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 2; }
+        .btn-disabled { background: var(--soft-button) !important; color: var(--muted) !important; border: 1px solid var(--border) !important; cursor: not-allowed !important; opacity: 0.75; }
+
+        .admin-modal { position: fixed; inset: 0; z-index: 1300; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; padding: 16px; }
+        .admin-panel { width: min(680px, 100%); max-height: 90dvh; overflow-y: auto; background: var(--white); color: var(--text-main); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); animation: modalPop var(--anim-fast) var(--ease-smooth); }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+        .admin-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .admin-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .stock-toggle-btn { border: 0; border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+        .stock-in { background: #2e7d32; color: #fff; }
+        .stock-out { background: #d32f2f; color: #fff; }
+        .diet-toggle-btn { border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: 12px; cursor: pointer; background: var(--cream); color: var(--text-main); }
+        .best-toggle-btn { border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: 12px; cursor: pointer; background: var(--soft-button); color: var(--text-main); }
+        .best-toggle-btn.active { background: var(--deep-pink); color: #fff; border-color: var(--deep-pink); }
+        .pound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 10px; margin: 10px 0 12px; }
+        .pound-grid label { font-size: 12px; margin-bottom: 4px; color: var(--muted); }
+        .pound-grid input { padding: 8px 10px; font-size: 14px; border-radius: 8px; }
+
+        .form-container { background: var(--white); padding: 25px; border-radius: 20px; box-shadow: var(--shadow); display: none; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--chocolate); }
+        input, select, textarea { width: 100%; padding: 12px; border: 2px solid var(--pastel-pink); border-radius: 10px; font-size: 16px; outline: none; }
+        input:focus { border-color: var(--deep-pink); }
+
+        #summary-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+        .summary-content { background: var(--white); padding: 25px; border-radius: 20px; max-width: 500px; width: 100%; max-height: 90dvh; overflow-y: auto; animation: modalPop var(--anim-fast) var(--ease-smooth); }
+        .hidden { display: none; }
+        .visible { display: block; }
+        .mt-4 { margin-top: 1.5rem; }
+
+        .admin-error { color: #ff6b6b; font-size: 13px; font-weight: 600; margin-top: -10px; margin-bottom: 14px; display: none; }
+        body[data-theme="light"] .admin-error { color: #c62828; }
+        .admin-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+        .site-footer { background: var(--white); border-top: 1px solid var(--border); padding: 36px 20px 24px; margin-top: 40px; color: var(--text-main); }
+        .footer-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+        .footer-col h3 { color: var(--deep-pink); font-size: 1.05rem; margin-bottom: 10px; }
+        .footer-col p, .footer-col a { color: var(--muted); font-size: 14px; margin: 6px 0; text-decoration: none; display: block; }
+        .footer-bottom { max-width: 1100px; margin: 24px auto 0; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; font-size: 13px; color: var(--muted); }
+
+        .cake-id-badge { position: absolute; top: 12px; right: 12px; background: rgba(17, 16, 24, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 2; }
+
+        .hero-slideshow { position: relative; width: 100%; overflow: hidden; background: #1a101d; }
+        .slides-track { display: flex; transition: transform var(--anim-slow) var(--ease-smooth); width: 100%; }
+        .hero-slide { min-width: 100%; padding: 64px 20px; text-align: center; background-position: center; background-size: cover; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 360px; }
+        .hero-slide h1 { font-size: 2.4rem; margin-bottom: 10px; color: #fff; }
+        .hero-slide p { font-size: 1.15rem; color: rgba(255,255,255,0.94); margin: 0 0 22px; max-width: 620px; }
+        .slide-badge { display: inline-block; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; margin-bottom: 12px; }
+        .slide-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.45); color: #fff; border: 1px solid rgba(255,255,255,0.3); width: 42px; height: 42px; border-radius: 50%; font-size: 22px; cursor: pointer; display: grid; place-items: center; z-index: 5; }
+        .slide-prev { left: 14px; } .slide-next { right: 14px; }
+        .slide-dots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+        .slide-dot { width: 10px; height: 10px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.45); cursor: pointer; }
+        .slide-dot.active { background: #fff; transform: scale(1.25); }
+
+        .upi-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; padding: 12px; background: #fff; border-radius: 12px; color: #222; }
+        .upi-qr-wrap img { width: 170px; height: 170px; object-fit: contain; }
+
+        .load-more-arrow { display: inline-block; font-size: 18px; line-height: 1; animation: bounceDown 2.8s infinite ease-in-out; }
+        @keyframes bounceDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+        .zoom-modal { position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, 0.9); display: none; justify-content: center; align-items: center; padding: 20px; flex-direction: column; gap: 12px; }
+        .zoom-modal.active { display: flex; }
+        .zoom-modal img { max-width: 95vw; max-height: 80vh; border-radius: 16px; object-fit: contain; animation: modalPop var(--anim-fast) var(--ease-smooth); cursor: zoom-out; }
+        .zoom-caption { color: #fff; font-size: 16px; font-weight: 700; text-align: center; }
+        .zoom-close { position: absolute; top: 18px; right: 22px; background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); width: 42px; height: 42px; border-radius: 50%; font-size: 22px; cursor: pointer; display: grid; place-items: center; }
+
+        @media(max-width:560px) {
+            .theme-label { display: none; }
+            .search-wrap { flex-wrap: wrap; }
+            .search-btn { padding: 11px 18px; width: 100%; justify-content: center; }
+            .cake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .cake-card img { height: 155px; }
+            .cake-card-content { padding: 12px; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+<div class="theme-flash" id="theme-flash" aria-hidden="true"></div>
+
+<header>
+    <div class="header-inner">
+        <a href="#" class="logo" onclick="showHome(); return false;"><span>🎂</span> MB Cake</a>
+        <div class="header-actions">
+            <a class="header-btn" href="https://www.google.com/maps/search/?api=1&query=Girdhar+Ice+Cream+Corner+Jaipur+Rajasthan" target="_blank" rel="noopener" style="text-decoration:none;">📍 <span class="theme-label">Location</span></a>
+            <button class="header-btn" type="button" onclick="openFeedbackModal()">💬 <span class="theme-label">Feedback</span></button>
+            <button class="header-btn theme-switch-btn" type="button" onclick="toggleTheme()" aria-label="Toggle colour theme">
+                <span class="theme-track" aria-hidden="true"><span class="theme-thumb" id="theme-icon">🌙</span></span>
+                <span class="theme-label" id="theme-label">Light mode</span>
+            </button>
+            <button class="header-btn cart-btn" type="button" onclick="openCart()">🛒 <span class="theme-label">Cart</span><span class="cart-count" id="cart-count">0</span></button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div id="home-view">
+        <section class="hero-slideshow" id="hero-slideshow">
+            <div class="slides-track" id="slides-track">
+                <div class="hero-slide" style="background-image: linear-gradient(rgba(130, 10, 18, 0.72), rgba(70, 5, 10, 0.78)), url('https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=1400&q=80');">
+                    <span class="slide-badge">🎄 Festive Special</span>
+                    <h1>Celebrate with Freshly Baked Cakes</h1>
+                    <p>Plum, chocolate, red velvet &amp; designer cakes made fresh to order.</p>
+                    <a href="#gallery" class="btn btn-primary">Order Now</a>
+                </div>
+                <div class="hero-slide" style="background-image: linear-gradient(rgba(190, 45, 95, 0.58), rgba(65, 15, 45, 0.74)), url('https://thisisanna.co.uk/cdn/shop/files/colournameoverlay_2_1024x.jpg?v=1727553000');">
+                    <span class="slide-badge">🎉 Celebration Cakes</span>
+                    <h1>Where Every Celebration Finds the Perfect Cake</h1>
+                    <p>Handcrafted birthday, anniversary &amp; custom theme cakes.</p>
+                    <a href="#gallery" class="btn btn-primary">Explore Collection</a>
+                </div>
+                <div class="hero-slide" style="background-image: linear-gradient(rgba(20, 14, 24, 0.68), rgba(20, 14, 24, 0.78)), url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1400&q=80');">
+                    <span class="slide-badge">⭐ Premium Bakery</span>
+                    <h1>Make Every Moment Sweeter</h1>
+                    <p>Order easily on WhatsApp with instant confirmation.</p>
+                    <a href="#gallery" class="btn btn-primary">Order Your Cake</a>
+                </div>
+            </div>
+            <button class="slide-nav slide-prev" type="button" onclick="moveSlide(-1)">‹</button>
+            <button class="slide-nav slide-next" type="button" onclick="moveSlide(1)">›</button>
+            <div class="slide-dots">
+                <button class="slide-dot active" type="button" onclick="goToSlide(0)"></button>
+                <button class="slide-dot" type="button" onclick="goToSlide(1)"></button>
+                <button class="slide-dot" type="button" onclick="goToSlide(2)"></button>
+            </div>
+        </section>
+
+        <section id="gallery" class="section-padding">
+            <div class="container">
+                <!-- Bestsellers Strip -->
+                <div class="bestsellers-section" id="bestsellers-section">
+                    <div class="bestsellers-head">
+                        <h3>🔥 Bestsellers</h3>
+                        
+                    </div>
+                    <div class="bestsellers-track" id="bestsellers-track"></div>
+                </div>
+
+                <h2 class="text-center">Our Signature Collection</h2>
+                <div class="search-wrap">
+                    <input type="search" id="cake-search" placeholder="🔍 Search cakes by name, ID, or flavour..." oninput="searchCakes()">
+                    <button type="button" class="search-btn" onclick="triggerSearchClick(event)"><span>🔍</span> Search</button>
+                </div>
+
+                <!-- Category, Diet & Price Filter Chips -->
+                <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter cakes">
+                    <button type="button" class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">All</button>
+                    <button type="button" class="filter-chip" data-filter="eggless" onclick="setFilter('eggless', this)">🟢 Eggless</button>
+                    <button type="button" class="filter-chip" data-filter="egg" onclick="setFilter('egg', this)">🥚 With Egg</button>
+                    <button type="button" class="filter-chip" data-filter="chocolate" onclick="setFilter('chocolate', this)">🍫 Chocolate</button>
+                    <button type="button" class="filter-chip" data-filter="fruit" onclick="setFilter('fruit', this)">🍓 Fruit</button>
+                    <button type="button" class="filter-chip" data-filter="designer" onclick="setFilter('designer', this)">🎨 Designer / Fondant</button>
+                    <button type="button" class="filter-chip" data-filter="classic" onclick="setFilter('classic', this)">✨ Classic</button>
+                    <button type="button" class="filter-chip" data-filter="budget" onclick="setFilter('budget', this)">Under ₹600</button>
+                    <button type="button" class="filter-chip" data-filter="premium" onclick="setFilter('premium', this)">₹600+</button>
+                </div>
+
+                <div class="cake-grid" id="cake-gallery"></div>
+                <div style="text-align:center; margin-top:28px;" id="load-more-wrap">
+                    <button type="button" class="btn btn-primary" onclick="loadMoreCakes()">Show More <span class="load-more-arrow">↓</span></button>
+                </div>
+                <p class="empty-results" id="empty-results">No cakes found for this filter/search.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Order Form Section -->
+    <div id="order-view" class="section-padding hidden">
+        <div class="container">
+            <button class="btn soft-action" style="margin-bottom:20px;" onclick="showHome()">← Back to Gallery</button>
+            <div class="form-container visible">
+                <h2 id="selected-cake-title">Customize Your Cake</h2>
+                <div id="selected-cake-preview" style="margin-bottom: 20px;"></div>
+                <div class="auto-price-banner" id="auto-price-info"></div>
+
+                <form id="cake-form">
+                    <div class="form-group">
+                        <label>Select Flavour</label>
+                        <select name="flavour" id="flavour-select" required>
+                            <option value="" disabled selected>Choose Flavour</option>
+                            <option value="Chocolate">Chocolate</option>
+                            <option value="Black Forest">Black Forest</option>
+                            <option value="White Forest">White Forest</option>
+                            <option value="Vanilla">Vanilla</option>
+                            <option value="Butterscotch">Butterscotch</option>
+                            <option value="Red Velvet">Red Velvet</option>
+                            <option value="Strawberry">Strawberry</option>
+                            <option value="Pineapple">Pineapple</option>
+                            <option value="Oreo">Oreo</option>
+                            <option value="Other">Other / Custom Flavour</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="size-select">Size (in pounds — auto-selected from Admin price rules)</label>
+                        <select name="size" id="size-select" onchange="updateOrderSizePrice()" required>
+                            <option value="1 lb">1 pound</option>
+                            <option value="2 lb">2 pounds</option>
+                            <option value="3 lb">3 pounds</option>
+                            <option value="4 lb">4 pounds</option>
+                            <option value="5+ lb">5 pounds or more</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cake Shape</label>
+                        <select name="shape" required>
+                            <option value="Round">Round</option>
+                            <option value="Heart">Heart</option>
+                            <option value="Square">Square</option>
+                            <option value="Custom">Custom Shape</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Special Notes</label>
+                        <textarea name="notes" rows="4" placeholder="Message on cake, colors, etc."></textarea>
+                    </div>
+
+                    <hr>
+                    <h3>Delivery Details</h3>
+                    <div class="form-group">
+                        <label for="order-date">Required Date</label>
+                        <input type="date" name="date" id="order-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="order-time">Preferred Time (8:00 AM – 10:30 PM)</label>
+                        <input type="time" id="order-time" name="time" min="08:00" max="22:30" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerName">Your Name</label>
+                        <input type="text" id="customerName" name="customerName" required minlength="3" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number</label>
+                        <input type="tel" id="mobile" name="mobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+                    </div>
+                    <div class="form-group">
+                        <label>Order Method</label>
+                        <select name="method" required>
+                            <option value="Pickup">Pickup from Bakery</option>
+                        </select>
+                    </div>
+
+                    <div class="auto-price-banner" style="margin-top: 12px;">
+                        📸 <strong>Design Reference Photo:</strong> WhatsApp web links cannot pre-attach images. After WhatsApp opens, attach your inspiration photo directly in the chat.
+                    </div>
+
+                    <button type="button" class="btn btn-primary" style="width: 100%;" onclick="reviewOrder()">Review Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h3>🎂 MB Cake</h3>
+            <p>Make Every Moment Sweeter. Freshly baked, custom-designed cakes made to order.</p>
+            <p><strong>Hours:</strong> 8:00 AM – 10:30 PM (Daily)</p>
+        </div>
+        <div class="footer-col">
+            <h3>📞 Contact Us</h3>
+            <a href="tel:+919928205726">Phone: +91 99282 05726</a>
+            <a href="tel:+919460183736">Phone: +91 94601 83736</a>
+            <a href="https://wa.me/919414358839" target="_blank" rel="noopener">WhatsApp: +91 94143 58839</a>
+        </div>
+        <div class="footer-col">
+            <h3>🔒 Safe Payments</h3>
+            <p>Pay securely via UPI only after confirming your final order amount on WhatsApp.</p>
+        </div>
+    </div>
+    <div class="footer-bottom">© 2026 <strong>MB Cake</strong>. All rights reserved.</div>
+</footer>
+
+<!-- Cart Drawer -->
+<div class="cart-modal" id="cart-modal" onclick="if(event.target === this) closeCart()">
+    <div class="cart-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <h2>Your Cart</h2>
+            <button class="header-btn" type="button" onclick="closeCart()">✕ Close</button>
+        </div>
+        <div id="cart-items"></div>
+        <div class="form-group" id="cart-note-wrap" style="display:none;margin-top:14px;margin-bottom:6px;">
+            <label for="cart-note">Order Note</label>
+            <textarea id="cart-note" rows="2" placeholder="Message on cake, timing, reference photo reminder..."></textarea>
+            <small style="color:var(--muted);display:block;margin-top:4px;">Price will be confirmed in WhatsApp message.</small>
+        </div>
+        <div class="cart-footer" id="cart-footer" style="display:none;">
+            <button class="btn btn-primary" type="button" onclick="sendCartWhatsApp()">Order Cart on WhatsApp</button>
+            <div class="upi-display">
+                <strong>Pay via UPI</strong><br>
+                <span>UPI ID: <b id="bakery-upi-display">YOUR-UPI-ID@BANK</b></span>
+                <div class="upi-qr-wrap"><img id="upi-qr-img" src="" alt="UPI QR"></div>
+            </div>
+            <button type="button" onclick="clearCart()" style="background:var(--cream);color:var(--text-main);">Clear Cart</button>
+        </div>
+    </div>
+</div>
+
+<!-- Order Summary Modal -->
+<div id="summary-modal">
+    <div class="summary-content">
+        <h3>Order Summary</h3>
+        <div id="summary-details"></div>
+        <button class="btn btn-whatsapp" onclick="sendWhatsApp()">Send Cake Details on WhatsApp</button>
+        <button class="btn soft-action" style="width:100%; margin-top:10px;" onclick="closeSummary()">Edit Order</button>
+    </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div class="admin-modal" id="admin-login-modal" onclick="if(event.target === this) closeAdminLogin()">
+    <div class="admin-panel" style="width:min(420px,100%);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <h2 style="margin:0;">Super Admin Login</h2>
+            <button class="header-btn" type="button" onclick="closeAdminLogin()">✕ Close</button>
+        </div>
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+            <div class="form-group">
+                <label for="admin-pin">6-Digit Admin PIN</label>
+                <input type="password" id="admin-pin" required maxlength="6" inputmode="numeric" pattern="\d{6}" style="text-align:center; letter-spacing:6px; font-size:20px; font-weight:700;">
+            </div>
+            <div class="admin-error" id="admin-login-error"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Admin Panel</button>
+        </form>
+    </div>
+</div>
+
+<!-- Super Admin Panel Modal -->
+<div class="admin-modal" id="admin-modal" onclick="if(event.target === this) closeAdminPanel()">
+    <div class="admin-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <h2 style="margin:0;">Super Admin Panel</h2>
+            <button class="header-btn" type="button" onclick="closeAdminPanel()">✕ Close</button>
+        </div>
+
+        <!-- Admin Bestseller Cake Numbers -->
+        <div style="background:var(--field-bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
+            <label for="admin-best-ids" style="margin-bottom:6px;display:block;font-weight:700;">🔥 Bestseller Cake Numbers (comma-separated, e.g. 1, 2, 4, 7, 25)</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <input type="text" id="admin-best-ids" placeholder="1, 2, 4, 7, 25" style="flex:1;min-width:180px;">
+                <button type="button" class="btn btn-primary" style="padding:10px 18px;font-size:14px;" onclick="saveBestsellerIds()">Save Bestsellers</button>
+                <span id="admin-best-saved" style="color:#25d366;font-size:13px;font-weight:700;display:none;">✓ Saved</span>
+            </div>
+        </div>
+
+        <!-- Admin Pound Price Rules (1, 2, 3, 4, 5+ lb) -->
+        <div style="background:var(--field-bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
+            <strong style="display:block;margin-bottom:6px;">Pound Auto-Select Price Thresholds (₹)</strong>
+            <div class="pound-grid">
+                <div><label for="rule-1lb">1 lb (≤ ₹)</label><input type="number" id="rule-1lb" min="50"></div>
+                <div><label for="rule-2lb">2 lb (≤ ₹)</label><input type="number" id="rule-2lb" min="50"></div>
+                <div><label for="rule-3lb">3 lb (≤ ₹)</label><input type="number" id="rule-3lb" min="50"></div>
+                <div><label for="rule-4lb">4 lb (≤ ₹)</label><input type="number" id="rule-4lb" min="50"></div>
+                <div><label for="rule-5lb">5+ lb (> 4 lb)</label><input type="number" id="rule-5lb" min="50"></div>
+            </div>
+            <button type="button" class="btn btn-primary" style="padding:10px 18px;font-size:14px;" onclick="savePoundRules()">Save Pound Rules</button>
+            <span id="admin-pound-saved" style="color:#25d366;font-size:13px;font-weight:700;margin-left:10px;display:none;">✓ Saved</span>
+        </div>
+
+        <!-- Cart Limit -->
+        <div style="background:var(--field-bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
+            <label for="admin-max-qty" style="margin-bottom:6px;display:block;font-weight:700;">Max Cake Quantity per Order</label>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <input type="number" id="admin-max-qty" min="1" max="100" value="15" style="max-width:120px;">
+                <button type="button" class="btn btn-primary" style="padding:10px 18px;font-size:14px;" onclick="saveAdminCartLimit()">Save Limit</button>
+                <span id="admin-limit-saved" style="color:#25d366;font-size:13px;font-weight:700;display:none;">✓ Saved</span>
+            </div>
+        </div>
+
+        <input type="search" id="admin-search" placeholder="🔍 Filter cakes in admin..." oninput="renderAdminList()" style="margin-bottom:12px;">
+        <div id="admin-cake-list"></div>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="admin-modal" id="feedback-modal" onclick="if(event.target === this) closeFeedbackModal()">
+    <div class="admin-panel" style="width:min(440px,100%);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <h2 style="margin:0;">💬 Share Feedback</h2>
+            <button class="header-btn" type="button" onclick="closeFeedbackModal()">✕ Close</button>
+        </div>
+        <form onsubmit="submitFeedback(event)">
+            <div class="form-group"><label for="fb-name">Your Name</label><input type="text" id="fb-name" required></div>
+            <div class="form-group">
+                <label for="fb-rating">Rating</label>
+                <select id="fb-rating"><option>5 ⭐ (Excellent)</option><option>4 ⭐ (Very Good)</option><option>3 ⭐ (Good)</option><option>2 ⭐ (Fair)</option><option>1 ⭐ (Needs Improvement)</option></select>
+            </div>
+            <div class="form-group"><label for="fb-message">Feedback</label><textarea id="fb-message" rows="4" required></textarea></div>
+            <button type="submit" class="btn btn-whatsapp" style="margin-top:0;">Send Feedback on WhatsApp</button>
+        </form>
+    </div>
+</div>
+
+<!-- Zoom Modal -->
+<div class="zoom-modal" id="zoom-modal" onclick="closeZoom()">
+    <button class="zoom-close" type="button" onclick="event.stopPropagation(); closeZoom();">✕</button>
+    <img id="zoom-img" src="" alt="Zoomed cake photo" onclick="closeZoom()">
+    <div class="zoom-caption" id="zoom-caption"></div>
+</div>
+
+<script>
+    const BAKERY_WHATSAPP = ["919414358839", "919460183736"];
+    const BAKERY_UPI_ID = "YOUR-UPI-ID@BANK";
+    const ADMIN_PIN_HASH = "7c2523c985881fb2c2b4cfbe917eb12c4c4b61e898ad4e7160cfca487ca3c4f3"; // SHA-256 of 246810
+    const STORAGE_STOCK_KEY = "mb_cake_out_of_stock";
+    const STORAGE_LIMIT_KEY = "mb_cake_max_limit";
+    const STORAGE_INDIVIDUAL_STOCK_KEY = "mb_cake_individual_stock";
+    const STORAGE_POUND_RULES_KEY = "mb_cake_pound_rules";
+    const STORAGE_DIET_KEY = "mb_cake_diet_map";
+    const STORAGE_BEST_KEY = "mb_cake_bestsellers";
+    const PHOTO_REMINDER_LINE = "📸 Reference photo note: Please attach your design inspiration photo directly in this WhatsApp chat right after sending.";
+    const PRICE_CONFIRM_LINE = "💬 Price will be confirmed in WhatsApp message.";
+
+    const DEFAULT_POUND_RULES = { "1 lb": 250, "2 lb": 550, "3 lb": 750, "4 lb": 950, "5+ lb": 1200 };
+    const DEFAULT_BESTSELLER_IDS = [1, 2, 4, 7, 25];
+
+    let poundRules = JSON.parse(localStorage.getItem(STORAGE_POUND_RULES_KEY) || JSON.stringify(DEFAULT_POUND_RULES));
+    let bestsellerIds = JSON.parse(localStorage.getItem(STORAGE_BEST_KEY) || JSON.stringify(DEFAULT_BESTSELLER_IDS));
+    let dietMap = JSON.parse(localStorage.getItem(STORAGE_DIET_KEY) || "{}");
+
+    const cakes = [
+        { id: 1, name: "Chocolate Drip Cake", price: "Starts at ₹500", cat: "chocolate", diet: "eggless", img: "photo/1.png", desc: "Rich chocolate ganache with elegant drips." },
+        { id: 2, name: "Red Velvet Romance", price: "Starts at ₹600", cat: "classic", diet: "eggless", img: "photo/2.png", desc: "Classic red velvet with cream cheese frosting." },
+        { id: 3, name: "Strawberry Bloom", price: "Starts at ₹550", cat: "fruit", diet: "eggless", img: "photo/3.png", desc: "Fresh seasonal strawberries and light cream." },
+        { id: 4, name: "Oreo Overload", price: "Starts at ₹550", cat: "chocolate", diet: "eggless", img: "photo/4.png", desc: "Crunchy Oreo bits in every single bite." },
+        { id: 5, name: "Royal Wedding Tier", price: "Price on request", cat: "designer", diet: "egg", img: "photo/5.png", desc: "Majestic multi-tier design for your big day." },
+        { id: 6, name: "Custom Design Cake", price: "Price confirmed on WhatsApp", cat: "designer", diet: "eggless", img: "photo/6.png", desc: "Your imagination, our creation." },
+        { id: 7, name: "Black Forest Cake", price: "Starts at ₹500", cat: "chocolate", diet: "egg", img: "photo/7.png", desc: "Chocolate sponge, cream and cherry topping." },
+        { id: 8, name: "Butterscotch Cake", price: "Starts at ₹550", cat: "classic", diet: "eggless", img: "photo/8.png", desc: "Smooth cream with a delicious butterscotch crunch." },
+        { id: 9, name: "Vanilla Dream Cake", price: "Starts at ₹450", cat: "classic", diet: "eggless", img: "photo/9.png", desc: "Soft vanilla sponge with creamy frosting." },
+        { id: 10, name: "Pineapple Cake", price: "Starts at ₹500", cat: "fruit", diet: "eggless", img: "photo/10.png", desc: "Light pineapple flavour with fresh cream." },
+        { id: 11, name: "Chocolate Truffle Cake", price: "Starts at ₹600", cat: "chocolate", diet: "eggless", img: "photo/11.png", desc: "A rich chocolate cake for chocolate lovers." },
+        { id: 12, name: "Birthday Celebration Cake", price: "Starts at ₹650", cat: "designer", diet: "eggless", img: "photo/12.png", desc: "A joyful cake for your special celebration." },
+        { id: 13, name: "Heart Shape Cake", price: "Starts at ₹650", cat: "designer", diet: "eggless", img: "photo/13.png", desc: "A heart-shaped cake for a memorable occasion." },
+        { id: 14, name: "Fresh Fruit Cake", price: "Starts at ₹600", cat: "fruit", diet: "eggless", img: "photo/14.png", desc: "Creamy cake topped with colourful fruit." },
+        { id: 15, name: "Designer Party Cake", price: "Price confirmed on WhatsApp", cat: "designer", diet: "egg", img: "photo/15.png", desc: "A customised design made for your occasion." },
+        { id: 16, name: "Coffee Mocha Cake", price: "Starts at ₹600", cat: "chocolate", diet: "eggless", img: "photo/16.png", desc: "Coffee flavour layered with smooth chocolate cream." },
+        { id: 17, name: "Mango Delight Cake", price: "Starts at ₹600", cat: "fruit", diet: "eggless", img: "photo/17.png", desc: "A fruity mango-inspired cake for sweet celebrations." },
+        { id: 18, name: "Blueberry Cake", price: "Starts at ₹650", cat: "fruit", diet: "eggless", img: "photo/18.png", desc: "Creamy cake with a delicious blueberry-style finish." },
+        { id: 19, name: "White Forest Cake", price: "Starts at ₹550", cat: "classic", diet: "egg", img: "photo/19.png", desc: "White chocolate, cream and cherry-inspired flavour." },
+        { id: 20, name: "KitKat Crunch Cake", price: "Starts at ₹650", cat: "chocolate", diet: "eggless", img: "photo/20.png", desc: "Chocolate cake finished with a crunchy candy-style topping." },
+        { id: 21, name: "Ferrero Style Cake", price: "Starts at ₹750", cat: "chocolate", diet: "eggless", img: "photo/21.png", desc: "Chocolate and hazelnut-inspired premium cake." },
+        { id: 22, name: "Caramel Crunch Cake", price: "Starts at ₹600", cat: "classic", diet: "eggless", img: "photo/22.png", desc: "Sweet caramel flavour with a crunchy finish." },
+        { id: 23, name: "Rasmalai Cake", price: "Starts at ₹700", cat: "classic", diet: "eggless", img: "photo/23.png", desc: "Indian-inspired flavour with creamy, aromatic frosting." },
+        { id: 24, name: "Gulab Jamun Cake", price: "Starts at ₹700", cat: "classic", diet: "eggless", img: "photo/24.png", desc: "A festive fusion cake inspired by a classic Indian sweet." },
+        { id: 25, name: "Photo Print Cake", price: "Starts at ₹300 (1 lb)", cat: "designer", diet: "eggless", img: "photo/25.png", desc: "Personalise your celebration with a photo design." },
+        { id: 26, name: "Number Shape Cake", price: "Starts at ₹800", cat: "designer", diet: "eggless", img: "photo/26.png", desc: "A number-shaped cake for birthdays and milestones." },
+        { id: 27, name: "Baby Shower Cake", price: "Starts at ₹800", cat: "designer", diet: "eggless", img: "photo/27.png", desc: "A themed cake for a special baby shower celebration." },
+        { id: 28, name: "Anniversary Cake", price: "Starts at ₹700", cat: "designer", diet: "eggless", img: "photo/28.png", desc: "An elegant cake for celebrating a special milestone." },
+        { id: 29, name: "Cupcake Box", price: "Starts at ₹350", cat: "classic", diet: "eggless", img: "photo/29.png", desc: "A box of cupcakes for sharing and gifting." },
+        ...Array.from({ length: 11 }, (_, idx) => ({
+            id: 30 + idx,
+            name: "Premium Fondant Cake",
+            price: "Price confirmed on WhatsApp",
+            cat: "designer",
+            diet: "eggless",
+            img: `photo/${30 + idx}.png`,
+            desc: "A detailed fondant design made to order."
+        }))
+    ];
+
+    let selectedCake = null;
+    let cart = [];
+    let visibleCakeCount = 6;
+    let activeFilter = "all";
+    let isAdminAuthenticated = false;
+    let outOfStockIds = JSON.parse(localStorage.getItem(STORAGE_STOCK_KEY) || "[]");
+    let individualStock = JSON.parse(localStorage.getItem(STORAGE_INDIVIDUAL_STOCK_KEY) || "{}");
+    let maxCartLimit = parseInt(localStorage.getItem(STORAGE_LIMIT_KEY) || "15", 10);
+
+    document.getElementById("bakery-upi-display").textContent = BAKERY_UPI_ID;
+
+    async function sha256(text) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getCakeDiet(cake) {
+        return dietMap[cake.id] || cake.diet || "eggless";
+    }
+
+    function getCakeBasePrice(priceText) {
+        const match = String(priceText).replace(/,/g, "").match(/₹\s*(\d+(?:\.\d{1,2})?)/);
+        return match ? Number(match[1]) : null;
+    }
+
+    function getAutoPoundSize(cake) {
+        const amt = getCakeBasePrice(cake?.price);
+        if (amt === null) return "2 lb";
+        if (amt <= poundRules["1 lb"]) return "1 lb";
+        if (amt <= poundRules["2 lb"]) return "2 lb";
+        if (amt <= poundRules["3 lb"]) return "3 lb";
+        if (amt <= poundRules["4 lb"]) return "4 lb";
+        return "5+ lb";
+    }
+
+    function isOutOfStock(id) {
+        if (individualStock[id] !== undefined && individualStock[id] <= 0) return true;
+        return outOfStockIds.includes(id);
+    }
+
+    function setFilter(filterKey, btnEl) {
+        activeFilter = filterKey;
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        visibleCakeCount = 6;
+        renderGallery();
+    }
+
+    function toggleTheme() {
+        const isLight = document.body.dataset.theme !== "light";
+        document.body.dataset.theme = isLight ? "light" : "dark";
+        document.getElementById("theme-icon").textContent = isLight ? "☀️" : "🌙";
+        document.getElementById("theme-label").textContent = isLight ? "Dark mode" : "Light mode";
+        const flash = document.getElementById("theme-flash");
+        flash.classList.add("active");
+        setTimeout(() => flash.classList.remove("active"), 550);
+    }
+
+    function triggerSearchClick(e) {
+        const btn = e.currentTarget;
+        const rect = btn.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        const size = Math.max(rect.width, rect.height);
+        ripple.className = "ripple";
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${(e.clientX || rect.left + rect.width / 2) - rect.left - size / 2}px`;
+        ripple.style.top = `${(e.clientY || rect.top + rect.height / 2) - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 950);
+        btn.classList.remove("clicking"); void btn.offsetWidth; btn.classList.add("clicking");
+        setTimeout(() => btn.classList.remove("clicking"), 760);
+        document.getElementById("cake-search").focus();
+        searchCakes();
+    }
+
+    function searchCakes() { renderGallery(); }
+
+    function renderBestsellers() {
+        const track = document.getElementById("bestsellers-track");
+        if (!track) return;
+        const picks = bestsellerIds.map(id => cakes.find(c => c.id === id)).filter(Boolean);
+        track.innerHTML = picks.map(cake => {
+            const oos = isOutOfStock(cake.id);
+            const diet = getCakeDiet(cake);
+            return `
+                <article class="bestseller-card">
+                    <img src="${cake.img}" alt="${cake.name}" loading="lazy" onclick="openZoom('${cake.img}', '#${cake.id} ${cake.name.replace(/'/g, "\'")}')">
+                    <div class="bestseller-body">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                            <span class="bestseller-tag">#${cake.id} · Bestseller</span>
+                            <span class="diet-badge ${diet === 'egg' ? 'diet-egg' : 'diet-eggless'}">${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}</span>
+                        </div>
+                        <strong style="font-size:14px;color:var(--chocolate);">${cake.name}</strong>
+                        <span class="cake-price" style="font-size:13px;">${cake.price}</span>
+                        <div class="bestseller-actions">
+                            <button type="button" class="btn btn-primary" ${oos ? "disabled" : `onclick="addToCart(${cake.id})"`}>${oos ? "Out" : "+ Cart"}</button>
+                            <button type="button" class="btn soft-action" ${oos ? "disabled" : `onclick="selectCake(${cake.id})"`}>Custom</button>
+                        </div>
+                    </div>
+                </article>`;
+        }).join("");
+    }
+
+    function renderGallery() {
+        const gallery = document.getElementById("cake-gallery");
+        const query = (document.getElementById("cake-search")?.value || "").trim().toLowerCase();
+        gallery.innerHTML = "";
+
+        const matching = cakes.filter(cake => {
+            const textMatch = !query || (cake.name + " " + cake.desc + " " + cake.price + " #" + cake.id).toLowerCase().includes(query);
+            if (!textMatch) return false;
+            const amt = getCakeBasePrice(cake.price);
+            const diet = getCakeDiet(cake);
+            if (activeFilter === "all") return true;
+            if (activeFilter === "eggless") return diet === "eggless";
+            if (activeFilter === "egg") return diet === "egg";
+            if (activeFilter === "budget") return amt !== null && amt < 600;
+            if (activeFilter === "premium") return amt !== null && amt >= 600;
+            return cake.cat === activeFilter;
+        });
+
+        const toShow = query ? matching : matching.slice(0, visibleCakeCount);
+        toShow.forEach((cake, i) => {
+            const oos = isOutOfStock(cake.id);
+            const autoSize = getAutoPoundSize(cake);
+            const diet = getCakeDiet(cake);
+            const cartItem = cart.find(item => item.id === cake.id);
+            const qty = cartItem ? cartItem.quantity : 0;
+
+            const cartHtml = oos
+                ? `<button class="btn btn-disabled mt-4" style="width:100%" disabled>Out of Stock</button>`
+                : qty > 0
+                    ? `<div class="card-cart-stepper"><button type="button" onclick="changeCartQuantity(${cake.id}, -1)">−</button><span>${qty}</span><button type="button" onclick="changeCartQuantity(${cake.id}, 1)">+</button></div>`
+                    : `<button class="btn btn-primary mt-4" style="width:100%" onclick="addToCart(${cake.id})">＋ Add to Cart</button>`;
+
+            const card = document.createElement("div");
+            card.className = "cake-card" + (oos ? " out-of-stock" : "");
+            card.style.animationDelay = `${(i % 6) * 70}ms`;
+            card.innerHTML = `
+                <div class="cake-img-wrap">
+                    ${oos ? '<span class="oos-badge">OUT OF STOCK</span>' : ''}
+                    <span class="cake-id-badge">#${cake.id}</span>
+                    <img src="${cake.img}" alt="${cake.name}" loading="lazy" onclick="openZoom('${cake.img}', '#${cake.id} ${cake.name.replace(/'/g, "\'")}')">
+                </div>
+                <div class="cake-card-content">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                        <h3 style="margin:0;">${cake.name}</h3>
+                        <span class="diet-badge ${diet === 'egg' ? 'diet-egg' : 'diet-eggless'}">${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}</span>
+                    </div>
+                    <p>${cake.desc}</p>
+                    <div class="cake-price">${cake.price} <small style="color:var(--muted);font-weight:600;">(Auto: ${autoSize})</small></div>
+                    ${cartHtml}
+                    <button class="btn mt-4" style="width:100%;background:var(--cream);color:var(--text-main);border:1px solid var(--border);" ${oos ? 'disabled' : `onclick="selectCake(${cake.id})"`}>${oos ? 'Unavailable' : 'Customize Cake'}</button>
+                </div>`;
+            gallery.appendChild(card);
+        });
+
+        document.getElementById("empty-results").style.display = toShow.length ? "none" : "block";
+        document.getElementById("load-more-wrap").style.display = (!query && matching.length > visibleCakeCount) ? "block" : "none";
+    }
+
+    function loadMoreCakes() { visibleCakeCount += 6; renderGallery(); }
+
+    function addToCart(id) {
+        if (isOutOfStock(id)) return;
+        const cake = cakes.find(c => c.id === id);
+        if (!cake) return;
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+            if (existing.quantity >= maxCartLimit) { alert(`Maximum ${maxCartLimit} allowed.`); return; }
+            existing.quantity++;
+        } else {
+            cart.push({ ...cake, quantity: 1 });
+        }
+        updateCart();
+    }
+
+    function changeCartQuantity(id, delta) {
+        const item = cart.find(c => c.id === id);
+        if (!item) return;
+        item.quantity += delta;
+        if (item.quantity <= 0) cart = cart.filter(c => c.id !== id);
+        updateCart();
+    }
+
+    function clearCart() { cart = []; updateCart(); }
+    function updateCart() {
+        document.getElementById("cart-count").textContent = cart.reduce((s, i) => s + i.quantity, 0);
+        const itemsEl = document.getElementById("cart-items");
+        const footer = document.getElementById("cart-footer");
+        const noteWrap = document.getElementById("cart-note-wrap");
+        if (!cart.length) {
+            itemsEl.innerHTML = '<div class="no-cart"><h3>Your cart is empty</h3></div>';
+            footer.style.display = "none";
+            noteWrap.style.display = "none";
+        } else {
+            footer.style.display = "grid";
+            noteWrap.style.display = "block";
+            itemsEl.innerHTML = cart.map(item => {
+                const diet = getCakeDiet(item);
+                return `
+                <div class="cart-item">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div>
+                        <strong>#${item.id} ${item.name}</strong><br>
+                        <small>${diet === 'egg' ? '🥚 With Egg' : '🟢 Eggless'} · ${getAutoPoundSize(item)}</small>
+                    </div>
+                    <button class="remove-cart-item" onclick="changeCartQuantity(${item.id}, -${item.quantity})">Remove</button>
+                </div>`;
+            }).join("");
+            document.getElementById("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`upi://pay?pa=${BAKERY_UPI_ID}&pn=MB%20Cake&cu=INR`)}`;
+        }
+        renderGallery();
+        renderBestsellers();
+    }
+    function openCart() { updateCart(); document.getElementById("cart-modal").style.display = "flex"; }
+    function closeCart() { document.getElementById("cart-modal").style.display = "none"; }
+    function sendCartWhatsApp() {
+        const note = (document.getElementById("cart-note")?.value || "").trim();
+        const lines = cart.map(i => `• #${i.id} ${i.name} × ${i.quantity} (${getAutoPoundSize(i)}, ${getCakeDiet(i) === 'egg' ? 'Egg' : 'Eggless'})`).join("\n");
+        const msg = `Hello MB Cake! I would like to place this order:
+
+${lines}
+
+Note: ${note || "None"}
+${PRICE_CONFIRM_LINE}
+
+${PHOTO_REMINDER_LINE}`;
+        window.open(`https://wa.me/${BAKERY_WHATSAPP[0]}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    // Admin Panel (PIN 246810 via Ctrl+Shift+A or #admin)
+    function openAdminPanel() {
+        if (isAdminAuthenticated) {
+            loadAdminInputs();
+            renderAdminList();
+            document.getElementById("admin-modal").style.display = "flex";
+            return;
+        }
+        document.getElementById("admin-login-error").style.display = "none";
+        document.getElementById("admin-login-form").reset();
+        document.getElementById("admin-login-modal").style.display = "flex";
+    }
+    function closeAdminLogin() { document.getElementById("admin-login-modal").style.display = "none"; }
+    function closeAdminPanel() { document.getElementById("admin-modal").style.display = "none"; }
+
+    async function handleAdminLogin(e) {
+        e.preventDefault();
+        const pin = document.getElementById("admin-pin").value.trim();
+        const hash = await sha256(pin);
+        if (hash !== ADMIN_PIN_HASH) {
+            const err = document.getElementById("admin-login-error");
+            err.textContent = "Incorrect 6-digit PIN.";
+            err.style.display = "block";
+            return;
+        }
+        isAdminAuthenticated = true;
+        closeAdminLogin();
+        loadAdminInputs();
+        renderAdminList();
+        document.getElementById("admin-modal").style.display = "flex";
+    }
+
+    function loadAdminInputs() {
+        document.getElementById("admin-best-ids").value = bestsellerIds.join(", ");
+        document.getElementById("rule-1lb").value = poundRules["1 lb"];
+        document.getElementById("rule-2lb").value = poundRules["2 lb"];
+        document.getElementById("rule-3lb").value = poundRules["3 lb"];
+        document.getElementById("rule-4lb").value = poundRules["4 lb"];
+        document.getElementById("rule-5lb").value = poundRules["5+ lb"];
+        document.getElementById("admin-max-qty").value = maxCartLimit;
+    }
+
+    function saveBestsellerIds() {
+        const raw = document.getElementById("admin-best-ids").value || "";
+        const ids = raw.split(",").map(s => parseInt(s.trim(), 10)).filter(n => cakes.some(c => c.id === n));
+        bestsellerIds = ids.length ? ids : DEFAULT_BESTSELLER_IDS.slice();
+        localStorage.setItem(STORAGE_BEST_KEY, JSON.stringify(bestsellerIds));
+        renderBestsellers();
+        renderAdminList();
+        const badge = document.getElementById("admin-best-saved");
+        badge.style.display = "inline";
+        setTimeout(() => badge.style.display = "none", 2000);
+    }
+
+    function toggleBestsellerCake(id) {
+        if (bestsellerIds.includes(id)) {
+            bestsellerIds = bestsellerIds.filter(x => x !== id);
+        } else {
+            bestsellerIds.push(id);
+        }
+        localStorage.setItem(STORAGE_BEST_KEY, JSON.stringify(bestsellerIds));
+        document.getElementById("admin-best-ids").value = bestsellerIds.join(", ");
+        renderBestsellers();
+        renderAdminList();
+    }
+
+    function toggleCakeDiet(id) {
+        const cake = cakes.find(c => c.id === id);
+        if (!cake) return;
+        const current = getCakeDiet(cake);
+        dietMap[id] = current === "eggless" ? "egg" : "eggless";
+        localStorage.setItem(STORAGE_DIET_KEY, JSON.stringify(dietMap));
+        renderGallery();
+        renderBestsellers();
+        renderAdminList();
+    }
+
+    function savePoundRules() {
+        poundRules = {
+            "1 lb": parseInt(document.getElementById("rule-1lb").value, 10) || 250,
+            "2 lb": parseInt(document.getElementById("rule-2lb").value, 10) || 550,
+            "3 lb": parseInt(document.getElementById("rule-3lb").value, 10) || 750,
+            "4 lb": parseInt(document.getElementById("rule-4lb").value, 10) || 950,
+            "5+ lb": parseInt(document.getElementById("rule-5lb").value, 10) || 1200
+        };
+        localStorage.setItem(STORAGE_POUND_RULES_KEY, JSON.stringify(poundRules));
+        renderGallery();
+        renderBestsellers();
+        if (selectedCake) {
+            document.getElementById("size-select").value = getAutoPoundSize(selectedCake);
+            updateOrderSizePrice();
+        }
+        const badge = document.getElementById("admin-pound-saved");
+        badge.style.display = "inline";
+        setTimeout(() => badge.style.display = "none", 2000);
+    }
+
+    function saveAdminCartLimit() {
+        maxCartLimit = Math.max(1, parseInt(document.getElementById("admin-max-qty").value, 10) || 15);
+        localStorage.setItem(STORAGE_LIMIT_KEY, String(maxCartLimit));
+        const badge = document.getElementById("admin-limit-saved");
+        badge.style.display = "inline";
+        setTimeout(() => badge.style.display = "none", 2000);
+    }
+
+    function toggleCakeStock(id) {
+        if (isOutOfStock(id)) outOfStockIds = outOfStockIds.filter(x => x !== id);
+        else { outOfStockIds.push(id); cart = cart.filter(i => i.id !== id); }
+        localStorage.setItem(STORAGE_STOCK_KEY, JSON.stringify(outOfStockIds));
+        updateCart();
+        renderAdminList();
+    }
+
+    function renderAdminList() {
+        const q = (document.getElementById("admin-search")?.value || "").trim().toLowerCase();
+        document.getElementById("admin-cake-list").innerHTML = cakes
+            .filter(c => (c.name + " #" + c.id).toLowerCase().includes(q))
+            .map(c => {
+                const oos = isOutOfStock(c.id);
+                const diet = getCakeDiet(c);
+                const isBest = bestsellerIds.includes(c.id);
+                return `<div class="admin-item">
+                    <div><strong>#${c.id} ${c.name}</strong><br><small style="color:var(--muted);">Auto: ${getAutoPoundSize(c)} · ${diet === 'egg' ? 'Egg' : 'Eggless'}</small></div>
+                    <div class="admin-controls">
+                        <button type="button" class="diet-toggle-btn" onclick="toggleCakeDiet(${c.id})">${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}</button>
+                        <button type="button" class="best-toggle-btn ${isBest ? 'active' : ''}" onclick="toggleBestsellerCake(${c.id})">🔥 ${isBest ? 'Best' : 'Set Best'}</button>
+                        <button type="button" class="stock-toggle-btn ${oos ? 'stock-out' : 'stock-in'}" onclick="toggleCakeStock(${c.id})">${oos ? 'Out of Stock' : 'In Stock'}</button>
+                    </div>
+                </div>`;
+            }).join("");
+    }
+
+    document.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+            e.preventDefault();
+            openAdminPanel();
+        }
+    });
+    if (window.location.hash === "#admin") setTimeout(openAdminPanel, 150);
+
+    // Order Customization
+    function selectCake(id) {
+        selectedCake = cakes.find(c => c.id === id);
+        if (!selectedCake) return;
+        document.getElementById("home-view").classList.add("hidden");
+        document.getElementById("order-view").classList.remove("hidden");
+        document.getElementById("selected-cake-title").innerText = `Customizing: #${selectedCake.id} ${selectedCake.name}`;
+        document.getElementById("selected-cake-preview").innerHTML = `<div style="position:relative;"><span class="cake-id-badge">#${selectedCake.id}</span><img src="${selectedCake.img}" alt="${selectedCake.name}" style="width:100%;border-radius:15px;max-height:220px;object-fit:cover;"></div>`;
+        const flavourSelect = document.getElementById("flavour-select");
+        const cakeLower = selectedCake.name.toLowerCase();
+        const flavourOptions = Array.from(flavourSelect.options)
+            .map(o => o.value)
+            .filter(v => v && v !== "Other")
+            .sort((a, b) => b.length - a.length);
+        const matchedFlavour = flavourOptions.find(flavour => cakeLower.includes(flavour.toLowerCase()));
+        if (matchedFlavour) {
+            flavourSelect.value = matchedFlavour;
+        } else {
+            flavourSelect.selectedIndex = 0;
+        }
+
+        document.getElementById("size-select").value = getAutoPoundSize(selectedCake);
+        updateOrderSizePrice();
+        window.scrollTo(0, 0);
+    }
+
+    function updateOrderSizePrice() {
+        if (!selectedCake) return;
+        const size = document.getElementById("size-select").value;
+        const diet = getCakeDiet(selectedCake);
+        document.getElementById("auto-price-info").innerHTML =
+            `Cake <strong>#${selectedCake.id}</strong> (${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}) → Selected: <strong>${size}</strong> · ${PRICE_CONFIRM_LINE}`;
+    }
+
+    function showHome() {
+        document.getElementById("home-view").classList.remove("hidden");
+        document.getElementById("order-view").classList.add("hidden");
+    }
+
+    function reviewOrder() {
+        const form = document.getElementById("cake-form");
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+        const fd = new FormData(form);
+        const diet = getCakeDiet(selectedCake);
+        document.getElementById("summary-details").innerHTML = `
+            <p><strong>Cake:</strong> #${selectedCake.id} ${selectedCake.name}</p>
+            <p><strong>Type:</strong> ${diet === 'egg' ? '🥚 With Egg' : '🟢 Eggless'}</p>
+            <p><strong>Flavour:</strong> ${fd.get("flavour")}</p>
+            <p><strong>Size:</strong> ${fd.get("size")}</p>
+            <p><strong>Shape:</strong> ${fd.get("shape")}</p>
+            <p><strong>Notes:</strong> ${fd.get("notes") || "None"}</p>
+            <p><strong>Date &amp; Time:</strong> ${fd.get("date")} at ${fd.get("time")}</p>
+            <p><strong>Customer:</strong> ${fd.get("customerName")} (${fd.get("mobile")})</p>
+            <p style="font-size:13px;color:var(--muted);margin-top:10px;">${PRICE_CONFIRM_LINE}</p>
+            <p style="font-size:13px;color:var(--muted);">${PHOTO_REMINDER_LINE}</p>`;
+        document.getElementById("summary-modal").style.display = "flex";
+    }
+    function closeSummary() { document.getElementById("summary-modal").style.display = "none"; }
+    function sendWhatsApp() {
+        const fd = new FormData(document.getElementById("cake-form"));
+        const diet = getCakeDiet(selectedCake);
+        const msg = `NEW CAKE ORDER — MB Cake
+Cake: #${selectedCake.id} ${selectedCake.name}
+Type: ${diet === 'egg' ? 'With Egg' : 'Eggless'}
+Flavour: ${fd.get("flavour")}
+Size: ${fd.get("size")}
+Shape: ${fd.get("shape")}
+Notes: ${fd.get("notes") || "No special requirements"}
+Date: ${fd.get("date")} ${fd.get("time")}
+Customer: ${fd.get("customerName")} (${fd.get("mobile")})
+${PRICE_CONFIRM_LINE}
+
+${PHOTO_REMINDER_LINE}`;
+        window.open(`https://wa.me/${BAKERY_WHATSAPP[0]}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function openFeedbackModal() { document.getElementById("feedback-modal").style.display = "flex"; }
+    function closeFeedbackModal() { document.getElementById("feedback-modal").style.display = "none"; }
+    function submitFeedback(e) {
+        e.preventDefault();
+        const msg = `FEEDBACK — MB Cake
+Name: ${document.getElementById("fb-name").value}
+Rating: ${document.getElementById("fb-rating").value}
+Message: ${document.getElementById("fb-message").value}`;
+        window.open(`https://wa.me/${BAKERY_WHATSAPP[0]}?text=${encodeURIComponent(msg)}`, "_blank");
+        closeFeedbackModal();
+    }
+
+    function openZoom(src, caption) {
+        document.getElementById("zoom-img").src = src;
+        document.getElementById("zoom-caption").textContent = caption;
+        document.getElementById("zoom-modal").classList.add("active");
+    }
+    function closeZoom() {
+        document.getElementById("zoom-modal").classList.remove("active");
+        document.getElementById("zoom-img").src = "";
+    }
+
+    let currentSlide = 0;
+    function updateSlideView() {
+        document.getElementById("slides-track").style.transform = `translateX(-${currentSlide * 100}%)`;
+        document.querySelectorAll(".slide-dot").forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+    }
+    function moveSlide(step) { currentSlide = (currentSlide + step + 3) % 3; updateSlideView(); }
+    function goToSlide(i) { currentSlide = i; updateSlideView(); }
+    setInterval(() => moveSlide(1), 6500);
+
+    renderBestsellers();
+    renderGallery();
+</script>
+</body>
+</html>
