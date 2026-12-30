@@ -162,6 +162,14 @@
         .filter-chip:hover { border-color: var(--deep-pink); transform: translateY(-2px); }
         .filter-chip.active { background: var(--deep-pink); color: #fff; border-color: var(--deep-pink); box-shadow: 0 6px 16px rgba(240, 98, 146, 0.35); }
 
+        .addon-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .addon-chip {
+            border: 1px solid var(--border); background: var(--field-bg); color: var(--text-main);
+            border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+            transition: transform var(--anim-fast) var(--ease-smooth), background var(--anim-fast) var(--ease-smooth), color var(--anim-fast) var(--ease-smooth), border-color var(--anim-fast) var(--ease-smooth);
+        }
+        .addon-chip:hover { border-color: var(--deep-pink); }
+        .addon-chip.active { background: var(--deep-pink); color: #fff; border-color: var(--deep-pink); }
         .empty-results { display:none; text-align:center; color:var(--muted); padding:24px; }
         body, .cake-card, .form-container, .summary-content, header, input, select, textarea, .site-footer {
             transition: background-color var(--anim-med) var(--ease-smooth), color var(--anim-med) var(--ease-smooth), border-color var(--anim-med) var(--ease-smooth);
@@ -368,7 +376,7 @@
                 <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter cakes">
                     <button type="button" class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">All</button>
                     <button type="button" class="filter-chip" data-filter="eggless" onclick="setFilter('eggless', this)">🟢 Eggless</button>
-                    <button type="button" class="filter-chip" data-filter="egg" onclick="setFilter('egg', this)">🥚 With Egg</button>
+                    <button type="button" class="filter-chip" data-filter="egg" onclick="setFilter('egg', this)">🥚 100% Pure Egg</button>
                     <button type="button" class="filter-chip" data-filter="chocolate" onclick="setFilter('chocolate', this)">🍫 Chocolate</button>
                     <button type="button" class="filter-chip" data-filter="fruit" onclick="setFilter('fruit', this)">🍓 Fruit</button>
                     <button type="button" class="filter-chip" data-filter="designer" onclick="setFilter('designer', this)">🎨 Designer / Fondant</button>
@@ -432,6 +440,33 @@
                             <option value="Square">Square</option>
                             <option value="Custom">Custom Shape</option>
                         </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cake Add-ons (Optional)</label>
+                        <div style="display:grid;gap:10px;background:var(--field-bg);border:1px solid var(--border);border-radius:12px;padding:12px;">
+                            <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;cursor:pointer;font-weight:600;">
+                                <span style="display:flex;align-items:center;gap:8px;">
+                                    <input type="checkbox" class="custom-addon-cb" data-name="Star Sparklers" data-price="60" onchange="updateOrderSizePrice()" style="width:auto;margin:0;">
+                                    <span>✨ Star Sparklers</span>
+                                </span>
+                                <span style="color:var(--deep-pink);font-weight:700;">+₹60</span>
+                            </label>
+                            <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;cursor:pointer;font-weight:600;">
+                                <span style="display:flex;align-items:center;gap:8px;">
+                                    <input type="checkbox" class="custom-addon-cb" data-name="Normal Sparklers" data-price="40" onchange="updateOrderSizePrice()" style="width:auto;margin:0;">
+                                    <span>🎇 Normal Sparklers</span>
+                                </span>
+                                <span style="color:var(--deep-pink);font-weight:700;">+₹40</span>
+                            </label>
+                            <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;cursor:pointer;font-weight:600;">
+                                <span style="display:flex;align-items:center;gap:8px;">
+                                    <input type="checkbox" class="custom-addon-cb" data-name="Gold Ball" data-price="80" onchange="updateOrderSizePrice()" style="width:auto;margin:0;">
+                                    <span>🟡 Gold Ball</span>
+                                </span>
+                                <span style="color:var(--deep-pink);font-weight:700;">+₹80</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -506,6 +541,12 @@
         </div>
         <div id="cart-items"></div>
         <div class="form-group" id="cart-note-wrap" style="display:none;margin-top:14px;margin-bottom:6px;">
+            <label style="margin-bottom:6px;">Quick Add-ons</label>
+            <div class="addon-chips" id="cart-addon-chips">
+                <button type="button" class="addon-chip" data-addon="Candles" onclick="toggleCartAddon(this)">🕯️ Candles</button>
+                <button type="button" class="addon-chip" data-addon="Sparklers" onclick="toggleCartAddon(this)">✨ Sparklers</button>
+                <button type="button" class="addon-chip" data-addon="Gift Message Card" onclick="toggleCartAddon(this)">💌 Gift Message Card</button>
+            </div>
             <label for="cart-note">Order Note</label>
             <textarea id="cart-note" rows="2" placeholder="Message on cake, timing, reference photo reminder..."></textarea>
             <small style="color:var(--muted);display:block;margin-top:4px;">Price will be confirmed in WhatsApp message.</small>
@@ -568,6 +609,30 @@
             </div>
         </div>
 
+        <!-- Admin Egg / Eggless by ID Number & Default -->
+        <div style="background:var(--field-bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
+            <strong style="display:block;margin-bottom:8px;">🥚 100% Pure Egg / 🟢 Eggless Settings (by Cake ID)</strong>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label for="admin-default-diet" style="margin-bottom:4px;font-size:13px;">Default Cake Type</label>
+                <select id="admin-default-diet" style="padding:8px 10px;font-size:14px;">
+                    <option value="egg">🥚 100% Pure Egg Cake (Default)</option>
+                    <option value="eggless">🟢 Eggless Cake</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label for="admin-egg-ids" style="margin-bottom:4px;font-size:13px;">100% Pure Egg Cake IDs (comma-separated, e.g. 5, 7, 15, 19)</label>
+                <input type="text" id="admin-egg-ids" placeholder="5, 7, 15, 19" style="padding:8px 10px;font-size:14px;">
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label for="admin-eggless-ids" style="margin-bottom:4px;font-size:13px;">Eggless Cake IDs (comma-separated, e.g. 1, 2, 3, 4)</label>
+                <input type="text" id="admin-eggless-ids" placeholder="1, 2, 3, 4" style="padding:8px 10px;font-size:14px;">
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="padding:10px 18px;font-size:14px;" onclick="saveDietSettings()">Save Egg / Eggless IDs</button>
+                <span id="admin-diet-saved" style="color:#25d366;font-size:13px;font-weight:700;display:none;">✓ Saved</span>
+            </div>
+        </div>
+
         <!-- Admin Pound Price Rules (1, 2, 3, 4, 5+ lb) -->
         <div style="background:var(--field-bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
             <strong style="display:block;margin-bottom:6px;">Pound Auto-Select Price Thresholds (₹)</strong>
@@ -589,6 +654,18 @@
                 <input type="number" id="admin-max-qty" min="1" max="100" value="15" style="max-width:120px;">
                 <button type="button" class="btn btn-primary" style="padding:10px 18px;font-size:14px;" onclick="saveAdminCartLimit()">Save Limit</button>
                 <span id="admin-limit-saved" style="color:#25d366;font-size:13px;font-weight:700;display:none;">✓ Saved</span>
+            </div>
+        </div>
+
+        <!-- JSON Export / Import Backup -->
+        <div style="background:var(--field-bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
+            <strong style="display:block;margin-bottom:6px;">💾 Backup &amp; Restore Settings (JSON)</strong>
+            <p class="admin-hint" style="margin-top:0;margin-bottom:10px;">Export or import stock status, Egg/Eggless tags, bestsellers, pound rules, and cart limit across browsers or devices.</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="padding:10px 16px;font-size:13px;" onclick="exportAdminBackup()">⬇️ Export JSON Backup</button>
+                <button type="button" class="btn soft-action" style="padding:10px 16px;font-size:13px;" onclick="document.getElementById('admin-import-file').click()">⬆️ Import JSON Backup</button>
+                <input type="file" id="admin-import-file" accept=".json,application/json" style="display:none;" onchange="importAdminBackup(event)">
+                <span id="admin-backup-status" style="font-size:13px;font-weight:700;display:none;"></span>
             </div>
         </div>
 
@@ -632,6 +709,7 @@
     const STORAGE_INDIVIDUAL_STOCK_KEY = "mb_cake_individual_stock";
     const STORAGE_POUND_RULES_KEY = "mb_cake_pound_rules";
     const STORAGE_DIET_KEY = "mb_cake_diet_map";
+    const STORAGE_DEFAULT_DIET_KEY = "mb_cake_default_diet";
     const STORAGE_BEST_KEY = "mb_cake_bestsellers";
     const PHOTO_REMINDER_LINE = "📸 Reference photo note: Please attach your design inspiration photo directly in this WhatsApp chat right after sending.";
     const PRICE_CONFIRM_LINE = "💬 Price will be confirmed in WhatsApp message.";
@@ -642,6 +720,7 @@
     let poundRules = JSON.parse(localStorage.getItem(STORAGE_POUND_RULES_KEY) || JSON.stringify(DEFAULT_POUND_RULES));
     let bestsellerIds = JSON.parse(localStorage.getItem(STORAGE_BEST_KEY) || JSON.stringify(DEFAULT_BESTSELLER_IDS));
     let dietMap = JSON.parse(localStorage.getItem(STORAGE_DIET_KEY) || "{}");
+    let defaultDiet = localStorage.getItem(STORAGE_DEFAULT_DIET_KEY) || "egg";
 
     const cakes = [
         { id: 1, name: "Chocolate Drip Cake", price: "Starts at ₹500", cat: "chocolate", diet: "eggless", img: "photo/1.png", desc: "Rich chocolate ganache with elegant drips." },
@@ -686,6 +765,7 @@
 
     let selectedCake = null;
     let cart = [];
+    let selectedAddons = [];
     let visibleCakeCount = 6;
     let activeFilter = "all";
     let isAdminAuthenticated = false;
@@ -701,7 +781,7 @@
     }
 
     function getCakeDiet(cake) {
-        return dietMap[cake.id] || cake.diet || "eggless";
+        return dietMap[cake.id] || defaultDiet || "egg";
     }
 
     function getCakeBasePrice(priceText) {
@@ -774,7 +854,7 @@
                     <div class="bestseller-body">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                             <span class="bestseller-tag">#${cake.id} · Bestseller</span>
-                            <span class="diet-badge ${diet === 'egg' ? 'diet-egg' : 'diet-eggless'}">${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}</span>
+                            <span class="diet-badge ${diet === 'egg' ? 'diet-egg' : 'diet-eggless'}">${diet === 'egg' ? '🥚 100% Pure Egg' : '🟢 Eggless'}</span>
                         </div>
                         <strong style="font-size:14px;color:var(--chocolate);">${cake.name}</strong>
                         <span class="cake-price" style="font-size:13px;">${cake.price}</span>
@@ -831,7 +911,7 @@
                 <div class="cake-card-content">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                         <h3 style="margin:0;">${cake.name}</h3>
-                        <span class="diet-badge ${diet === 'egg' ? 'diet-egg' : 'diet-eggless'}">${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}</span>
+                        <span class="diet-badge ${diet === 'egg' ? 'diet-egg' : 'diet-eggless'}">${diet === 'egg' ? '🥚 100% Pure Egg' : '🟢 Eggless'}</span>
                     </div>
                     <p>${cake.desc}</p>
                     <div class="cake-price">${cake.price} <small style="color:var(--muted);font-weight:600;">(Auto: ${autoSize})</small></div>
@@ -869,7 +949,23 @@
         updateCart();
     }
 
-    function clearCart() { cart = []; updateCart(); }
+    function toggleCartAddon(btnEl) {
+        const addon = btnEl.dataset.addon;
+        if (selectedAddons.includes(addon)) {
+            selectedAddons = selectedAddons.filter(a => a !== addon);
+            btnEl.classList.remove("active");
+        } else {
+            selectedAddons.push(addon);
+            btnEl.classList.add("active");
+        }
+    }
+
+    function clearCart() {
+        cart = [];
+        selectedAddons = [];
+        document.querySelectorAll("#cart-addon-chips .addon-chip").forEach(c => c.classList.remove("active"));
+        updateCart();
+    }
     function updateCart() {
         document.getElementById("cart-count").textContent = cart.reduce((s, i) => s + i.quantity, 0);
         const itemsEl = document.getElementById("cart-items");
@@ -889,7 +985,7 @@
                     <img src="${item.img}" alt="${item.name}">
                     <div>
                         <strong>#${item.id} ${item.name}</strong><br>
-                        <small>${diet === 'egg' ? '🥚 With Egg' : '🟢 Eggless'} · ${getAutoPoundSize(item)}</small>
+                        <small>${diet === 'egg' ? '🥚 100% Pure Egg' : '🟢 Eggless'} · ${getAutoPoundSize(item)}</small>
                     </div>
                     <button class="remove-cart-item" onclick="changeCartQuantity(${item.id}, -${item.quantity})">Remove</button>
                 </div>`;
@@ -903,12 +999,14 @@
     function closeCart() { document.getElementById("cart-modal").style.display = "none"; }
     function sendCartWhatsApp() {
         const note = (document.getElementById("cart-note")?.value || "").trim();
-        const lines = cart.map(i => `• #${i.id} ${i.name} × ${i.quantity} (${getAutoPoundSize(i)}, ${getCakeDiet(i) === 'egg' ? 'Egg' : 'Eggless'})`).join("\n");
+        const addonsText = selectedAddons.length ? `Add-ons: ${selectedAddons.join(", ")}` : "";
+        const combinedNote = [addonsText, note].filter(Boolean).join(" | ") || "None";
+        const lines = cart.map(i => `• #${i.id} ${i.name} × ${i.quantity} (${getAutoPoundSize(i)}, ${getCakeDiet(i) === 'egg' ? '100% Pure Egg' : 'Eggless'})`).join("\n");
         const msg = `Hello MB Cake! I would like to place this order:
 
 ${lines}
 
-Note: ${note || "None"}
+Note: ${combinedNote}
 ${PRICE_CONFIRM_LINE}
 
 ${PHOTO_REMINDER_LINE}`;
@@ -949,6 +1047,11 @@ ${PHOTO_REMINDER_LINE}`;
 
     function loadAdminInputs() {
         document.getElementById("admin-best-ids").value = bestsellerIds.join(", ");
+        document.getElementById("admin-default-diet").value = defaultDiet;
+        const eggIds = Object.keys(dietMap).filter(id => dietMap[id] === "egg").map(Number).sort((a, b) => a - b);
+        const egglessIds = Object.keys(dietMap).filter(id => dietMap[id] === "eggless").map(Number).sort((a, b) => a - b);
+        document.getElementById("admin-egg-ids").value = eggIds.join(", ");
+        document.getElementById("admin-eggless-ids").value = egglessIds.join(", ");
         document.getElementById("rule-1lb").value = poundRules["1 lb"];
         document.getElementById("rule-2lb").value = poundRules["2 lb"];
         document.getElementById("rule-3lb").value = poundRules["3 lb"];
@@ -992,6 +1095,30 @@ ${PHOTO_REMINDER_LINE}`;
         renderAdminList();
     }
 
+    function saveDietSettings() {
+        const newDefault = document.getElementById("admin-default-diet").value === "eggless" ? "eggless" : "egg";
+        defaultDiet = newDefault;
+        localStorage.setItem(STORAGE_DEFAULT_DIET_KEY, defaultDiet);
+
+        const parseIds = (str) => (str || "").split(",").map(s => parseInt(s.trim(), 10)).filter(n => cakes.some(c => c.id === n));
+        const eggIds = parseIds(document.getElementById("admin-egg-ids").value);
+        const egglessIds = parseIds(document.getElementById("admin-eggless-ids").value);
+
+        const nextMap = {};
+        eggIds.forEach(id => { nextMap[id] = "egg"; });
+        egglessIds.forEach(id => { nextMap[id] = "eggless"; });
+        dietMap = nextMap;
+        localStorage.setItem(STORAGE_DIET_KEY, JSON.stringify(dietMap));
+
+        loadAdminInputs();
+        renderGallery();
+        renderBestsellers();
+        renderAdminList();
+        const badge = document.getElementById("admin-diet-saved");
+        badge.style.display = "inline";
+        setTimeout(() => badge.style.display = "none", 2000);
+    }
+
     function savePoundRules() {
         poundRules = {
             "1 lb": parseInt(document.getElementById("rule-1lb").value, 10) || 250,
@@ -1020,6 +1147,91 @@ ${PHOTO_REMINDER_LINE}`;
         setTimeout(() => badge.style.display = "none", 2000);
     }
 
+    function exportAdminBackup() {
+        const backup = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            outOfStockIds,
+            defaultDiet,
+            dietMap,
+            bestsellerIds,
+            poundRules,
+            maxCartLimit
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mb-cake-backup-${getLocalDateStr(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        const status = document.getElementById("admin-backup-status");
+        status.textContent = "✓ Backup downloaded";
+        status.style.color = "#25d366";
+        status.style.display = "inline";
+        setTimeout(() => status.style.display = "none", 2500);
+    }
+
+    function importAdminBackup(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const status = document.getElementById("admin-backup-status");
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const data = JSON.parse(String(reader.result || "{}"));
+                if (Array.isArray(data.outOfStockIds)) {
+                    outOfStockIds = data.outOfStockIds.map(Number).filter(n => !Number.isNaN(n));
+                    localStorage.setItem(STORAGE_STOCK_KEY, JSON.stringify(outOfStockIds));
+                }
+                if (data.defaultDiet === "egg" || data.defaultDiet === "eggless") {
+                    defaultDiet = data.defaultDiet;
+                    localStorage.setItem(STORAGE_DEFAULT_DIET_KEY, defaultDiet);
+                }
+                if (data.dietMap && typeof data.dietMap === "object" && !Array.isArray(data.dietMap)) {
+                    dietMap = data.dietMap;
+                    localStorage.setItem(STORAGE_DIET_KEY, JSON.stringify(dietMap));
+                }
+                if (Array.isArray(data.bestsellerIds)) {
+                    const validBest = data.bestsellerIds.map(Number).filter(n => cakes.some(c => c.id === n));
+                    bestsellerIds = validBest.length ? validBest : DEFAULT_BESTSELLER_IDS.slice();
+                    localStorage.setItem(STORAGE_BEST_KEY, JSON.stringify(bestsellerIds));
+                }
+                if (data.poundRules && typeof data.poundRules === "object") {
+                    poundRules = {
+                        "1 lb": parseInt(data.poundRules["1 lb"], 10) || DEFAULT_POUND_RULES["1 lb"],
+                        "2 lb": parseInt(data.poundRules["2 lb"], 10) || DEFAULT_POUND_RULES["2 lb"],
+                        "3 lb": parseInt(data.poundRules["3 lb"], 10) || DEFAULT_POUND_RULES["3 lb"],
+                        "4 lb": parseInt(data.poundRules["4 lb"], 10) || DEFAULT_POUND_RULES["4 lb"],
+                        "5+ lb": parseInt(data.poundRules["5+ lb"], 10) || DEFAULT_POUND_RULES["5+ lb"]
+                    };
+                    localStorage.setItem(STORAGE_POUND_RULES_KEY, JSON.stringify(poundRules));
+                }
+                if (data.maxCartLimit !== undefined) {
+                    maxCartLimit = Math.max(1, parseInt(data.maxCartLimit, 10) || 15);
+                    localStorage.setItem(STORAGE_LIMIT_KEY, String(maxCartLimit));
+                }
+                loadAdminInputs();
+                renderAdminList();
+                renderBestsellers();
+                renderGallery();
+                updateCart();
+                status.textContent = "✓ Backup restored";
+                status.style.color = "#25d366";
+                status.style.display = "inline";
+                setTimeout(() => status.style.display = "none", 2500);
+            } catch (err) {
+                status.textContent = "✕ Invalid JSON file";
+                status.style.color = "#ff6b6b";
+                status.style.display = "inline";
+            }
+            event.target.value = "";
+        };
+        reader.readAsText(file);
+    }
+
     function toggleCakeStock(id) {
         if (isOutOfStock(id)) outOfStockIds = outOfStockIds.filter(x => x !== id);
         else { outOfStockIds.push(id); cart = cart.filter(i => i.id !== id); }
@@ -1037,9 +1249,9 @@ ${PHOTO_REMINDER_LINE}`;
                 const diet = getCakeDiet(c);
                 const isBest = bestsellerIds.includes(c.id);
                 return `<div class="admin-item">
-                    <div><strong>#${c.id} ${c.name}</strong><br><small style="color:var(--muted);">Auto: ${getAutoPoundSize(c)} · ${diet === 'egg' ? 'Egg' : 'Eggless'}</small></div>
+                    <div><strong>#${c.id} ${c.name}</strong><br><small style="color:var(--muted);">Auto: ${getAutoPoundSize(c)} · ${diet === 'egg' ? '100% Pure Egg' : 'Eggless'}</small></div>
                     <div class="admin-controls">
-                        <button type="button" class="diet-toggle-btn" onclick="toggleCakeDiet(${c.id})">${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}</button>
+                        <button type="button" class="diet-toggle-btn" onclick="toggleCakeDiet(${c.id})">${diet === 'egg' ? '🥚 100% Pure Egg' : '🟢 Eggless'}</button>
                         <button type="button" class="best-toggle-btn ${isBest ? 'active' : ''}" onclick="toggleBestsellerCake(${c.id})">🔥 ${isBest ? 'Best' : 'Set Best'}</button>
                         <button type="button" class="stock-toggle-btn ${oos ? 'stock-out' : 'stock-in'}" onclick="toggleCakeStock(${c.id})">${oos ? 'Out of Stock' : 'In Stock'}</button>
                     </div>
@@ -1089,17 +1301,34 @@ ${PHOTO_REMINDER_LINE}`;
         }
         setOrderDateMin();
 
+        document.querySelectorAll(".custom-addon-cb").forEach(cb => { cb.checked = false; });
         document.getElementById("size-select").value = getAutoPoundSize(selectedCake);
         updateOrderSizePrice();
         window.scrollTo(0, 0);
+    }
+
+    function getSelectedCustomAddons() {
+        return Array.from(document.querySelectorAll(".custom-addon-cb:checked")).map(cb => ({
+            name: cb.dataset.name,
+            price: Number(cb.dataset.price) || 0
+        }));
     }
 
     function updateOrderSizePrice() {
         if (!selectedCake) return;
         const size = document.getElementById("size-select").value;
         const diet = getCakeDiet(selectedCake);
+        const addons = getSelectedCustomAddons();
+        const addonTotal = addons.reduce((s, a) => s + a.price, 0);
+        const basePrice = getCakeBasePrice(selectedCake.price);
+        const addonSummary = addons.length
+            ? `Add-ons: <strong>${addons.map(a => `${a.name} (+₹${a.price})`).join(", ")}</strong> (+₹${addonTotal})`
+            : "Add-ons: None";
+        const totalLine = basePrice !== null
+            ? ` · Estimated Total: <strong>₹${basePrice + addonTotal}</strong>`
+            : "";
         document.getElementById("auto-price-info").innerHTML =
-            `Cake <strong>#${selectedCake.id}</strong> (${diet === 'egg' ? '🥚 Egg' : '🟢 Eggless'}) → Selected: <strong>${size}</strong> · ${PRICE_CONFIRM_LINE}`;
+            `Cake <strong>#${selectedCake.id}</strong> (${diet === 'egg' ? '🥚 100% Pure Egg' : '🟢 Eggless'}) → Selected: <strong>${size}</strong> · ${addonSummary}${totalLine} · ${PRICE_CONFIRM_LINE}`;
     }
 
     function showHome() {
@@ -1172,12 +1401,23 @@ ${PHOTO_REMINDER_LINE}`;
         }
         const fd = new FormData(form);
         const diet = getCakeDiet(selectedCake);
+        const addons = getSelectedCustomAddons();
+        const addonTotal = addons.reduce((s, a) => s + a.price, 0);
+        const basePrice = getCakeBasePrice(selectedCake.price);
+        const addonsHtml = addons.length
+            ? addons.map(a => `${a.name} (+₹${a.price})`).join(", ") + ` — <strong>Total Add-ons: ₹${addonTotal}</strong>`
+            : "None";
+        const totalHtml = basePrice !== null
+            ? `<p><strong>Estimated Total:</strong> ₹${basePrice + addonTotal} (Base ₹${basePrice} + Add-ons ₹${addonTotal})</p>`
+            : `<p><strong>Add-ons Total:</strong> ₹${addonTotal}</p>`;
         document.getElementById("summary-details").innerHTML = `
             <p><strong>Cake:</strong> #${selectedCake.id} ${selectedCake.name}</p>
-            <p><strong>Type:</strong> ${diet === 'egg' ? '🥚 With Egg' : '🟢 Eggless'}</p>
+            <p><strong>Type:</strong> ${diet === 'egg' ? '🥚 100% Pure Egg' : '🟢 Eggless'}</p>
             <p><strong>Flavour:</strong> ${fd.get("flavour")}</p>
             <p><strong>Size:</strong> ${fd.get("size")}</p>
             <p><strong>Shape:</strong> ${fd.get("shape")}</p>
+            <p><strong>Add-ons:</strong> ${addonsHtml}</p>
+            ${totalHtml}
             <p><strong>Notes:</strong> ${fd.get("notes") || "None"}</p>
             <p><strong>Date &amp; Time:</strong> ${fd.get("date")} at ${fd.get("time")}</p>
             <p><strong>Customer:</strong> ${fd.get("customerName")} (${fd.get("mobile")})</p>
@@ -1189,12 +1429,23 @@ ${PHOTO_REMINDER_LINE}`;
     function sendWhatsApp() {
         const fd = new FormData(document.getElementById("cake-form"));
         const diet = getCakeDiet(selectedCake);
+        const addons = getSelectedCustomAddons();
+        const addonTotal = addons.reduce((s, a) => s + a.price, 0);
+        const basePrice = getCakeBasePrice(selectedCake.price);
+        const addonsLine = addons.length
+            ? `${addons.map(a => `${a.name} (+₹${a.price})`).join(", ")} [Add-ons Total: ₹${addonTotal}]`
+            : "None";
+        const totalLine = basePrice !== null
+            ? `Estimated Total: ₹${basePrice + addonTotal} (Base ₹${basePrice} + Add-ons ₹${addonTotal})`
+            : `Add-ons Total: ₹${addonTotal}`;
         const msg = `NEW CAKE ORDER — MB Cake
 Cake: #${selectedCake.id} ${selectedCake.name}
-Type: ${diet === 'egg' ? 'With Egg' : 'Eggless'}
+Type: ${diet === 'egg' ? '100% Pure Egg' : 'Eggless'}
 Flavour: ${fd.get("flavour")}
 Size: ${fd.get("size")}
 Shape: ${fd.get("shape")}
+Add-ons: ${addonsLine}
+${totalLine}
 Notes: ${fd.get("notes") || "No special requirements"}
 Date: ${fd.get("date")} ${fd.get("time")}
 Customer: ${fd.get("customerName")} (${fd.get("mobile")})
